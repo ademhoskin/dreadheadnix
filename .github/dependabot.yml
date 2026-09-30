@@ -1,0 +1,19 @@
+# Keeps the GitHub Actions pinned in .github/workflows at their latest versions.
+#
+# It does not, and cannot, cover the flake's inputs (nixpkgs, home-manager,
+# disko): Dependabot has no Nix ecosystem. flake.lock moves through the
+# build-iso job's commit step when the workflow runs, or a manual
+# `nix flake update`. Keeping it current on a timer would need a scheduled
+# workflow that opens a PR; that is deliberately not wired up here.
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # One PR for all of them rather than one per action. They move together in
+    # practice, and the thing being validated is the workflow as a whole.
+    groups:
+      github-actions:
+        patterns: ["*"]
