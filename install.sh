@@ -131,6 +131,38 @@ nixos-install \
   --no-root-password \
   --no-channel-copy
 
+# --- Carry Wi-Fi credentials onto the target --------------------------------
+#
+# The live environment and the installed system both use NetworkManager (the
+# target with iwd as its backend). It stores profiles as root-only keyfiles in
+# /etc/NetworkManager/system-connections, a directory its systemd tmpfiles rule
+# creates and nothing else manages — so a profile copied in here survives
+# nixos-install and every later rebuild.
+#
+# Without this the target boots with no network at all: the Wi-Fi configured in
+# the live session is ephemeral, and the first boot's home-manager activation
+# clones Doom and tpm from GitHub. This is what lets the installed system reach
+# the network on its own.
+#
+# It does not by itself guarantee that first activation succeeds — the service
+# has no ordering against network-online, so Wi-Fi association can still lose
+# the race. See the activation ordering in home-manager/home.nix. What it does
+# is make a retry (or second boot) work, and make the machine usable without a
+# trip through another TTY.
+#
+# The keyfiles hold the PSK in plaintext. They go to the target disk only —
+# never into this repo, which is public.
+NM_PROFILES=/etc/NetworkManager/system-connections
+if compgen -G "$NM_PROFILES/*.nmconnection" >/dev/null; then
+  log "Copying NetworkManager profiles to the target..."
+  install -d -m700 "$MOUNT/etc/NetworkManager/system-connections"
+  cp "$NM_PROFILES"/*.nmconnection "$MOUNT/etc/NetworkManager/system-connections/"
+  chown root:root "$MOUNT"/etc/NetworkManager/system-connections/*.nmconnection
+  chmod 600 "$MOUNT"/etc/NetworkManager/system-connections/*.nmconnection
+else
+  log "No NetworkManager profiles in the live environment; the target will boot offline."
+fi
+
 log "Done. Remove the USB and reboot."
 log ""
 log "After reboot, sign in as dreadheadcoder and run these in order:"

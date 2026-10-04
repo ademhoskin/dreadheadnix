@@ -260,10 +260,11 @@ in {
   # carries cpu, fpp and others but no tpm, and it is not a top-level package
   # either. So clone it, for the same reason as Doom: the declarative route
   # (fetchFromGitHub) needs a hash, and there is no Nix here to compute one.
-  home.activation.installTpm = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.installTpm = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ ! -f "$HOME/.tmux/plugins/tpm/tpm" ]; then
       run ${pkgs.git}/bin/git clone --depth 1 \
-        https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+        https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm" \
+        || _iWarn "tpm clone failed; re-run this service once online."
     fi
   '';
 
@@ -271,13 +272,19 @@ in {
   # `doom sync` writes byte-compiled packages into ~/.config/emacs/.local, and a
   # read-only store path would make every module change fail. So clone it once
   # into a real directory. Wrapped in a test so rebuilds are a no-op.
-  home.activation.installDoom = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.installDoom = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ ! -d "$HOME/.config/emacs/bin" ]; then
       # --recurse-submodules is load-bearing. Doom's module tree is the
       # sources/doom+ submodule; without it the clone has no modules at all and
       # every entry in init.el is silently ignored.
+      #
+      # Ordered after linkGeneration and non-fatal: both clones reach GitHub, and
+      # on a fresh boot the network may not be up yet. That must not stop the
+      # dotfiles from linking or fail the whole activation — it only leaves Doom
+      # missing until the clone is retried once online.
       run ${pkgs.git}/bin/git clone --depth 1 --recurse-submodules \
-        https://github.com/doomemacs/doomemacs "$HOME/.config/emacs"
+        https://github.com/doomemacs/doomemacs "$HOME/.config/emacs" \
+        || _iWarn "Doom clone failed; re-run this service once online."
     fi
   '';
 
