@@ -21,6 +21,25 @@ on:
       - 'install.sh'
       - 'scripts/**'
       - '.github/workflows/iso.yml'
+  pull_request:
+    branches: [ main ]
+    # Kept in sync with the push filter by hand. YAML anchors would remove the
+    # duplication, but whether GitHub's workflow parser accepts them is not
+    # something this repo can check locally, and a malformed workflow fails
+    # silently as "never runs".
+    #
+    # This is what makes a Dependabot bump trustworthy: it edits this file, so
+    # the PR is built and install-rehearsed before merge instead of surfacing as
+    # a broken main. Docs-only PRs match none of these paths.
+    paths:
+      - 'flake.nix'
+      - 'flake.lock'
+      - 'nixos/**'
+      - 'home-manager/**'
+      - 'dotfiles/**'
+      - 'install.sh'
+      - 'scripts/**'
+      - '.github/workflows/iso.yml'
   workflow_dispatch:
 
 jobs:
@@ -75,6 +94,10 @@ jobs:
         run: ls -lh result/iso/ result-test/iso/
 
       - name: Persist flake.lock
+        # Not on a pull_request: the token there is read-only — deliberately so
+        # for Dependabot — and pushing a lock commit onto a PR branch is not
+        # this job's business. push and workflow_dispatch keep the old behaviour.
+        if: github.event_name != 'pull_request'
         # There is no committed lock, so the builds above resolved the flake's
         # inputs and Nix wrote the result into the working tree. Without
         # committing it, every run resolves fresh: the ISO would be built
@@ -154,6 +177,9 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
+    # push and workflow_dispatch only. Without this the new pull_request runs
+    # would reach the release and try to publish a PR's ISO as `latest`.
+    if: github.event_name != 'pull_request'
     # Deliberately gated on the rehearsal. This is what makes the download URL
     # trustworthy: an ISO that cannot install is never published, so whatever
     # scripts/flash-usb.sh fetches has already been installed successfully in a
