@@ -28,6 +28,24 @@ files add to them; where the two disagree, the project file wins.
 - A short header on a non-obvious file or function beats inline noise. Silence
   is the right default for code that is already clear.
 
+### Comments have a line budget
+
+The rule above is qualitative and gets ignored. These are the limits:
+
+- **Three lines is the ceiling for an inline comment.** If it needs more, it is
+  prose in the wrong place — move it to a doc block, a commit message, or the
+  design note where the decision lives.
+- **Never narrate history in code.** "This used to be X, which broke because
+  Y" belongs in the commit that changed it. The next reader should not have to
+  scroll past a changelog to reach the code.
+- **Say a rationale once, where the decision is made.** Repeating it at each
+  use site is duplication, and duplicated prose drifts out of date like any
+  other copy.
+- **Do not explain the language.** No comments on what `std::move` does or why
+  a `match` is exhaustive.
+- Use the doc syntax from the table above. A paragraph of rationale in plain
+  `//` is doc-shaped prose in the wrong syntax; C++ gets `///` or `/** */`.
+
 ### Document with the language's own doc tooling
 
 Use the ecosystem's doc format rather than ad-hoc prose:
