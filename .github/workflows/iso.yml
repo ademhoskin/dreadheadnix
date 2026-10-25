@@ -57,7 +57,7 @@ jobs:
                       /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
           df -h /
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: cachix/install-nix-action@v30
         with:
@@ -120,7 +120,7 @@ jobs:
           git push
 
       - name: Upload installer ISO
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dreadheadnix-iso
           path: result/iso/*.iso
@@ -129,7 +129,7 @@ jobs:
           retention-days: 14
 
       - name: Upload rehearsal ISO
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dreadheadnix-iso-rehearsal
           path: result-test/iso/*.iso
@@ -141,9 +141,9 @@ jobs:
     needs: build-iso
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dreadheadnix-iso-rehearsal
           path: iso
@@ -168,7 +168,7 @@ jobs:
 
       - name: Upload serial logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rehearsal-logs
           path: ${{ runner.temp }}/rehearsal/
@@ -191,9 +191,9 @@ jobs:
       # Required even though nothing is built here: `gh release` resolves the
       # repository from the git remote, and with no checkout there is no repo to
       # read, so every gh call dies with "not a git repository".
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dreadheadnix-iso
           path: iso
