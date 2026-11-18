@@ -23,13 +23,12 @@ cursor = { text = "#1e1e1e", cursor = "#aeafad" }
 
 [cursor]
 style = "Block"
-blink = false
 
 [terminal]
 osc52 = "disabled"
 
 [keyboard]
 bindings = [
-  { key = "C-S-c", action = "Copy" },
-  { key = "C-S-v", action = "Paste" }
+  { key = "C", mods = "Control|Shift", action = "Copy" },
+  { key = "Z", mods = "Control|Shift", action = "Paste" },
 ]
