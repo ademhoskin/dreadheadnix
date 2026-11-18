@@ -96,12 +96,13 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `nixos/disko.nix` | Disk layout: GPT, 1 GiB ESP, Btrfs with `@root`/`@home`/`@nix`/`@log` |
 | `nixos/tablet.nix` | 2-in-1 support: accelerometer rotation + on-screen keyboard |
 | `nixos/installer.nix` | The custom ISO: bakes the repo in at `/etc/dreadheadnix` |
-| `home-manager/home.nix` | Shell, git, zsh/p10k, Neovim, dev toolchain |
+| `home-manager/home.nix` | Shell, git, zsh/p10k, Neovim, jcode, dev toolchain |
+| `pkgs/jcode.nix` | Pinned jcode release binary, patched for NixOS |
 | `docs/toolchain.md` | Every dev tool: what it is, how to use it, and what it's wired into |
 | `install.sh` | Runs on the ISO: disko, then `nixos-install` |
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
-| `dotfiles/` | Hyprland, alacritty, tmux, nvim, p10k, Claude config |
+| `dotfiles/` | Hyprland, alacritty, tmux, nvim, p10k, Claude config, jcode skills |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Editor and terminal
@@ -121,6 +122,12 @@ AI completion is **Minuet**, configured in
 the whole suggestion, `<A-y>` one line, `<A-z>` N lines, `<A-n>`/`<A-p>` cycle,
 and `<A-e>` dismisses. Minuet has no word-level accept, so there is no `<A-w>`
 binding.
+
+**jcode** is the coding-agent harness, packaged from the upstream v1.0.0 Linux
+release in `pkgs/jcode.nix` and wrapped with `--no-update` so it cannot try to
+write into the Nix store. Its skills are in `dotfiles/jcode/skills`, symlinked
+to `~/.jcode/skills`; run `jcode` then `/skills` to see them. jcode uses the
+same DeepSeek key as Claude Code and Minuet, so no second secret is needed.
 
 **Alacritty** is the terminal. `dotfiles/alacritty/alacritty.toml` is symlinked
 and uses the same VS Code Dark+ palette as Neovim and tmux.
@@ -208,8 +215,9 @@ install -Dm600 /dev/null ~/.config/claude/env
 printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
 ```
 
-Open a new shell and `claude` should start, and Minuet should have
-`DEEPSEEK_API_KEY`. See [Claude Code](#claude-code) below.
+Open a new shell and `claude` should start, Minuet should have
+`DEEPSEEK_API_KEY`, and `jcode auth status` should report `deepseek` available.
+See [Claude Code](#claude-code) below.
 
 ### 2. Rebuild from what was just installed
 

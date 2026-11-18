@@ -280,6 +280,7 @@ nix-locate --top-level bin/basedpyright-langserver   # or check the package
 | --- | --- | --- |
 | **claude-code** | Claude Code | `~/.claude/CLAUDE.md` + `settings.json` from `claude/` |
 | **Minuet** | Inline AI completion in Neovim | `dotfiles/nvim/lua/plugins/minuet.lua` |
+| **jcode** | Coding agent harness | `pkgs/jcode.nix`; skills from `dotfiles/jcode/skills` |
 
 The credential is **not** in the repo. It is read at shell start from
 `~/.config/claude/env`, which is outside the tree. The same DeepSeek key feeds
@@ -300,6 +301,24 @@ looks like a bad key.
 `ANTHROPIC_BASE_URL` and the model names are in `home.sessionVariables`. The
 models carry a `[1m]` suffix for the 1M-context variant; dropping it silently
 selects the smaller model.
+
+### jcode
+
+There is no `jcode` attribute in nixpkgs 26.05. `pkgs/jcode.nix` pins the
+upstream v1.0.0 Linux release tarball, patches its glibc/libgcc paths for
+NixOS, and wraps it with `--no-update` because the store is immutable. Bumping
+jcode means changing both the version and the `fetchurl` hash in that file.
+
+The operator's skills live in `dotfiles/jcode/skills` and are symlinked to
+`~/.jcode/skills`. `/skills` inside jcode lists what loaded; a skill is invoked
+as `/<name>`. `reverse-engineer-anything` comes from the MIT-licensed
+`rea-agents@6.8.0` package; it supplies instructions only, so install the REA
+MCP server separately on machines that need it.
+
+jcode reads the same DeepSeek key as Claude Code and Minuet. In a shell that
+sourced `~/.config/claude/env`, `jcode auth status` should report `deepseek`
+available. If it does not, run `jcode login` (or accept jcode's consent-gated
+import of the pi login).
 
 ## Adding or removing a tool
 

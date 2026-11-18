@@ -1,7 +1,7 @@
 # dreadheadnix
 
 NixOS flake for a Dell Inspiron 16 7630 2-in-1: flake + home-manager + disko,
-Hyprland, Neovim. See `README.md` for install steps and repo layout.
+Hyprland, Neovim, jcode. See `README.md` for install steps and repo layout.
 
 Code style, commenting, doc-comment and commit conventions live in the global
 rules at `~/.claude/CLAUDE.md` (checked in here as `claude/CLAUDE.md`). They are

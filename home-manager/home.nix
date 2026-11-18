@@ -9,6 +9,7 @@
 let
   dotfiles = ../dotfiles;
   claude = ../claude;
+  jcode = pkgs.callPackage ../pkgs/jcode.nix { };
 in {
   home.stateVersion = "26.05";
 
@@ -265,6 +266,11 @@ in {
     # filename.
     ".claude/CLAUDE.md".source = "${claude}/CLAUDE.md";
     ".claude/settings.json".source = "${claude}/settings.json";
+
+    # jcode skills. ~/.jcode stays a real writable directory for auth, sessions
+    # and caches; only the skills subtree is a read-only store symlink. Edit a
+    # skill here and rebuild, rather than editing the installed copy.
+    ".jcode/skills".source = "${dotfiles}/jcode/skills";
   };
 
   # tpm — the tmux plugin manager that tmux.conf drives directly with
@@ -310,6 +316,10 @@ in {
     # Claude Code, from nixpkgs rather than npm. Unfree — it ships a prebuilt
     # binary — so it rides on nixpkgs.config.allowUnfree in the system config.
     claude-code
+    # jcode: pinned upstream release binary, patched for NixOS and wrapped with
+    # --no-update so its self-updater cannot write into the store. See
+    # pkgs/jcode.nix.
+    jcode
     # git tooling. The package is `delta`; `git-delta` is not an attribute.
     delta
     lazygit
