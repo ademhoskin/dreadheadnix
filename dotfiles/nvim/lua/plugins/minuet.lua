@@ -1,5 +1,7 @@
 -- DeepSeek AI completion via Minuet
--- Needs: DEEPSEEK_API_KEY env var (get one at platform.deepseek.com)
+-- Needs: DEEPSEEK_API_KEY env var (get one at platform.deepseek.com).
+-- home-manager derives it from the same ~/.config/claude/env token that
+-- Claude Code uses, so there is one secret file rather than two.
 -- Model: deepseek-flash (V4.1 Flash, released 2026-09-10). Replaces the old
 -- deepseek-v4-pro pin — as of 2026-09-14 12:00 CST DeepSeek reroutes v4-pro
 -- requests to V4.1 Flash anyway, and Flash is ~3x cheaper with a higher
@@ -26,12 +28,16 @@ return {
           },
         },
       },
-      -- inline ghost-text suggestions, supermaven-style
+      -- Inline ghost-text suggestions, supermaven-style. <Tab> is deliberately
+      -- NOT the accept key: it belongs to LazyVim/blink for snippet jumps and
+      -- indentation. Minuet has no word-level accept, so <A-w> is not bound —
+      -- the finest granularity it exposes is one line.
       virtualtext = {
         auto_trigger_ft = { "*" },
         keymap = {
-          accept = "<Tab>",
+          accept = "<S-Tab>",
           accept_line = "<A-y>",
+          accept_n_lines = "<A-z>",
           next = "<A-n>",
           prev = "<A-p>",
           dismiss = "<A-e>",
@@ -44,8 +50,11 @@ return {
     "saghen/blink.cmp",
     optional = true,
     opts = {
+      -- Completion sources: keep the normal LazyVim/blink set and
+      -- appending minuet. Setting this list to just { "minuet" } would replace
+      -- LSP, path, snippet and buffer completion rather than add to it.
       sources = {
-        default = { "minuet" },
+        default = { "lsp", "path", "snippets", "buffer", "minuet" },
         providers = {
           minuet = {
             name = "minuet",
@@ -59,6 +68,24 @@ return {
       completion = {
         trigger = {
           prefetch_on_insert = false,
+        },
+      },
+      -- blink installs buffer-local insert-mode mappings on InsertEnter, which
+      -- overwrites minuet's global <S-Tab>. Fall back to the key itself when
+      -- blink has nothing to accept, so minuet still sees it.
+      keymap = {
+        ["<S-Tab>"] = {
+          function(cmp)
+            -- is_menu_visible(), not is_visible(): the latter is also true
+            -- when only minuet's ghost text is showing, and cmp.accept()
+            -- would then try to accept a menu item that does not exist.
+            if cmp.is_menu_visible() then
+              return cmp.accept()
+            end
+            return false
+          end,
+          "snippet_backward",
+          "fallback",
         },
       },
     },

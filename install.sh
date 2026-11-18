@@ -141,8 +141,8 @@ nixos-install \
 #
 # Without this the target boots with no network at all: the Wi-Fi configured in
 # the live session is ephemeral, and the first boot's home-manager activation
-# clones Doom and tpm from GitHub. This is what lets the installed system reach
-# the network on its own.
+# clones tpm from GitHub. This is what lets the installed system reach the
+# network on its own.
 #
 # It does not by itself guarantee that first activation succeeds — the service
 # has no ordering against network-online, so Wi-Fi association can still lose
@@ -167,19 +167,18 @@ log "Done. Remove the USB and reboot."
 log ""
 log "After reboot, sign in as dreadheadcoder and run these in order:"
 log ""
-log "  1. ~/.config/emacs/bin/doom sync"
-log "       Required. Doom is cloned but has no packages until this runs."
-log ""
-log "  2. Add the Claude token (it is not in the repo — that repo is public):"
+log "  1. Add the Claude token (it is not in the repo — that repo is public):"
 log "       install -Dm600 /dev/null ~/.config/claude/env"
 log "       printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env"
+log "     The same key is used by Minuet for completion, so this is the only"
+log "     secret to set up."
 log ""
-log "  3. To rebuild from what was just installed (works offline):"
+log "  2. To rebuild from what was just installed (works offline):"
 log "       sudo nixos-rebuild switch --flake ${REPO}#${HOST}"
 log "     To update to the latest push:"
 log "       sudo nixos-rebuild switch --flake github:${REPO_SLUG}#${HOST}"
 log ""
-log "  4. Check the hardware — CI validates the config, not the machine:"
+log "  3. Check the hardware — CI validates the config, not the machine:"
 log "       lspci -k | grep -A3 -i network   # Wi-Fi"
 log "       aplay -l                         # Intel SOF audio"
 log "       pgrep -a iio-hyprland            # auto-rotation"

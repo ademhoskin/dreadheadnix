@@ -33,6 +33,9 @@ in {
       delta = {
         navigate = true;
         line-numbers = true;
+        # Bat ships this theme; it keeps `git diff` on the same palette as the
+        # editor and terminal instead of delta's own default.
+        syntax-theme = "Visual Studio Dark+";
       };
     };
   };
@@ -86,15 +89,17 @@ in {
       source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-      # hackery red prompt overrides
-      POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_FOREGROUND='#ff3b30'
-      POWERLEVEL9K_PROMPT_CHAR_OK_VICMD_FOREGROUND='#ff3b30'
-      POWERLEVEL9K_PROMPT_CHAR_OK_VIVIS_FOREGROUND='#ff3b30'
-      POWERLEVEL9K_DIR_FOREGROUND='#ff3b30'
-      POWERLEVEL9K_VCS_FOREGROUND='#8a1f1f'
-      POWERLEVEL9K_TIME_FOREGROUND='#8a1f1f'
-      POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND='#ff3b30'
-      POWERLEVEL9K_VIRTUALENV_FOREGROUND='#8a1f1f'
+      # VS Code Dark+ accents, on the #1e1e1e background set in alacritty and
+      # tmux. #3794ff and #569cd6 both clear 5:1 there; #007acc itself does
+      # not (3.7:1), so it stays a UI accent rather than prompt text.
+      POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_FOREGROUND='#3794ff'
+      POWERLEVEL9K_PROMPT_CHAR_OK_VICMD_FOREGROUND='#3794ff'
+      POWERLEVEL9K_PROMPT_CHAR_OK_VIVIS_FOREGROUND='#3794ff'
+      POWERLEVEL9K_DIR_FOREGROUND='#3794ff'
+      POWERLEVEL9K_VCS_FOREGROUND='#569cd6'
+      POWERLEVEL9K_TIME_FOREGROUND='#9d9d9d'
+      POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND='#569cd6'
+      POWERLEVEL9K_VIRTUALENV_FOREGROUND='#4ec9b0'
 
       # fzf-tab (tab completion with previews). The package installs under
       # share/fzf-tab, not share/zsh-fzf-tab — and because this is a plain
@@ -160,8 +165,15 @@ in {
       # After install:
       #   install -Dm600 /dev/null ~/.config/claude/env
       #   printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
+      #
+      # Minuet talks to DeepSeek's native API and reads DEEPSEEK_API_KEY. The
+      # same DeepSeek key serves both endpoints, so derive it from the token
+      # rather than making you maintain a second secret file.
       if [[ -r ~/.config/claude/env ]]; then
         source ~/.config/claude/env
+        if [[ -z ''${DEEPSEEK_API_KEY:-} && -n ''${ANTHROPIC_AUTH_TOKEN:-} ]]; then
+          export DEEPSEEK_API_KEY="$ANTHROPIC_AUTH_TOKEN"
+        fi
       fi
     '';
   };
@@ -196,6 +208,9 @@ in {
   home.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
+    # bat ships the VS Code Dark+ theme, so `cat`/`catp` match the terminal
+    # palette instead of using Monokai Extended.
+    BAT_THEME = "Visual Studio Dark+";
 
     # Claude Code routed at DeepSeek's Anthropic-compatible endpoint. Keep the
     # [1m] suffix: it selects the 1M-token-context variant, and dropping it
@@ -214,7 +229,7 @@ in {
     # ANTHROPIC_AUTH_TOKEN is deliberately absent: home.sessionVariables are
     # evaluated at build time, so anything here lands in the world-readable
     # store. The shell exports it from ~/.config/claude/env instead — see the
-    # sourcing block in zsh.initExtra below.
+    # sourcing block in zsh.initContent above.
   };
 
   # --- Config from this repo ---
@@ -233,16 +248,13 @@ in {
 
     ".config/tmux/tmux.conf".source = "${dotfiles}/tmux/tmux.conf";
     ".config/hypr/hyprland.conf".source = "${dotfiles}/hypr/hyprland.conf";
-    ".config/hypr/hyprpaper.conf".source = "${dotfiles}/hypr/hyprpaper.conf";
-    ".config/hypr/wallpaper.png".source = "${dotfiles}/hypr/wallpaper.png";
+    ".config/alacritty/alacritty.toml".source = "${dotfiles}/alacritty/alacritty.toml";
     ".p10k.zsh".source = "${dotfiles}/p10k.zsh";
 
-    # Doom Emacs user config. Only the inputs Doom *reads* are symlinked; the
-    # rest of ~/.config/doom/ stays a normal writable directory so Doom can drop
-    # custom.el and anything else it wants alongside them.
-    ".config/doom/init.el".source = "${dotfiles}/doom/init.el";
-    ".config/doom/packages.el".source = "${dotfiles}/doom/packages.el";
-    ".config/doom/config.el".source = "${dotfiles}/doom/config.el";
+    # Wallpapers are deliberately NOT here. They live in ~/Pictures/wallpapers
+    # and are applied by the `wallpaper` helper, so swapping one is a command
+    # rather than a rebuild — and the repo does not carry a multi-megabyte
+    # binary that has to be committed again for every change.
 
     # Claude Code user config. These two files are symlinked individually, NOT
     # the directory: ~/.claude stays a real writable path because Claude Code
@@ -258,33 +270,17 @@ in {
   # tpm — the tmux plugin manager that tmux.conf drives directly with
   # `run ~/.tmux/plugins/tpm/tpm` — is not packaged in nixpkgs. tmuxPlugins
   # carries cpu, fpp and others but no tpm, and it is not a top-level package
-  # either. So clone it, for the same reason as Doom: the declarative route
-  # (fetchFromGitHub) needs a hash, and there is no Nix here to compute one.
+  # either. Clone it once instead of pinning a fetchFromGitHub hash for a
+  # manager that then clones its own plugins at runtime.
+  #
+  # Ordered after linkGeneration and non-fatal: the clone reaches GitHub, and on
+  # a fresh boot the network may not be up yet. That must not stop the dotfiles
+  # from linking or fail the whole activation.
   home.activation.installTpm = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ ! -f "$HOME/.tmux/plugins/tpm/tpm" ]; then
       run ${pkgs.git}/bin/git clone --depth 1 \
         https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm" \
         || _iWarn "tpm clone failed; re-run this service once online."
-    fi
-  '';
-
-  # Doom itself cannot be a store symlink the way the other dotfiles are:
-  # `doom sync` writes byte-compiled packages into ~/.config/emacs/.local, and a
-  # read-only store path would make every module change fail. So clone it once
-  # into a real directory. Wrapped in a test so rebuilds are a no-op.
-  home.activation.installDoom = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    if [ ! -d "$HOME/.config/emacs/bin" ]; then
-      # --recurse-submodules is load-bearing. Doom's module tree is the
-      # sources/doom+ submodule; without it the clone has no modules at all and
-      # every entry in init.el is silently ignored.
-      #
-      # Ordered after linkGeneration and non-fatal: both clones reach GitHub, and
-      # on a fresh boot the network may not be up yet. That must not stop the
-      # dotfiles from linking or fail the whole activation — it only leaves Doom
-      # missing until the clone is retried once online.
-      run ${pkgs.git}/bin/git clone --depth 1 --recurse-submodules \
-        https://github.com/doomemacs/doomemacs "$HOME/.config/emacs" \
-        || _iWarn "Doom clone failed; re-run this service once online."
     fi
   '';
 
@@ -304,20 +300,12 @@ in {
     # core / shell
     neovim
     tmux
-    ripgrep   # also what Doom's search uses
+    ripgrep   # `frg` and Neovim's project search
     fd
     bat
     eza
     glow
     bottom
-
-    # Doom Emacs. libtool/libvterm/texinfo are the build inputs `doom sync`
-    # needs for the term/vterm module and for building some packages from
-    # source; without them that step fails on NixOS with a compile error.
-    emacs
-    libtool
-    libvterm
-    texinfo
 
     # Claude Code, from nixpkgs rather than npm. Unfree — it ships a prebuilt
     # binary — so it rides on nixpkgs.config.allowUnfree in the system config.
@@ -335,6 +323,7 @@ in {
     lldb
     gnumake
     cmake
+    neocmakelsp   # LSP for CMakeLists.txt (LazyVim's lang.cmake extra)
     ninja
     pkg-config
     gdb
@@ -360,8 +349,11 @@ in {
     # Zig
     zig
 
-    # Java / .NET
+    # Java / Kotlin / .NET
     jdk21
+    kotlin
+    kotlin-language-server
+    ktlint
     dotnet-sdk
 
     # Nix. nixfmt-rfc-style is now the same package as nixfmt and warns.
@@ -397,14 +389,14 @@ in {
 
     # --- Language servers ---
     #
-    # One per language in docs/toolchain.md, so `+lsp` in Doom and LazyVim's
-    # lang extras find what they ask for on PATH. Without these, an editor
-    # requests an LSP, finds nothing, and silently gives you no completions —
-    # which reads as "the editor is bad" rather than "the server is missing".
+    # One per language in docs/toolchain.md, so LazyVim's lang extras find
+    # what they ask for on PATH. Without these, an editor requests an LSP,
+    # finds nothing, and silently gives you no completions — which reads as
+    # "the editor is bad" rather than "the server is missing".
     #
-    # Both TS servers are here on purpose: LazyVim defaults to vtsls, Doom's
-    # javascript module expects typescript-language-server.
-    typescript-language-server
+    # vtsls is the TS/JS server: it is what LazyVim's lang.typescript extra
+    # selects. typescript-language-server wraps the same tsserver, so carrying
+    # both would only duplicate the process.
     vtsls
     vscode-langservers-extracted   # json, css, html, eslint
     tailwindcss-language-server
@@ -428,8 +420,14 @@ in {
     vscode-js-debug                # node / chrome
     netcoredbg                     # .NET
 
+    # Terraform / HCL (LazyVim's lang.terraform extra)
+    terraform
+    terraform-ls
+
     # misc
     awscli2
     subversion
+    imv        # preview.nvim's PlantUML renderer
+    plantuml
   ];
 }

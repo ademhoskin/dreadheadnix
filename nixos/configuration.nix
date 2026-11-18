@@ -139,8 +139,26 @@
 
   fonts = {
     fontconfig.enable = true;
-    fontconfig.defaultFonts.monospace = [ "JetBrainsMono Nerd Font" ];
-    packages = with pkgs; [ nerd-fonts.jetbrains-mono ];
+
+    # JetBrainsMono NF is the terminal/editor face. The rest are fallbacks so
+    # glyphs outside the Nerd Font set — emoji, CJK punctuation, symbols in
+    # waybar/wofi, PDF text — render as glyphs instead of boxes.
+    fontconfig.defaultFonts = {
+      monospace = [ "JetBrainsMono Nerd Font" "Noto Sans Mono" "DejaVu Sans Mono" ];
+      sansSerif = [ "Noto Sans" "DejaVu Sans" "Liberation Sans" ];
+      serif = [ "Noto Serif" "DejaVu Serif" "Liberation Serif" ];
+      emoji = [ "Noto Color Emoji" ];
+    };
+
+    packages = with pkgs; [
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.symbols-only   # icon fallback for waybar/wofi
+      noto-fonts
+      noto-fonts-color-emoji
+      dejavu_fonts
+      liberation_ttf
+      font-awesome
+    ];
   };
 
   # Needed by the Hyprland session (autostart and binds) before the user
@@ -154,7 +172,15 @@
 
     alacritty
     kdePackages.dolphin
-    hyprpaper
+    # Wallpaper daemon. nixpkgs 26.05 renamed the attribute to `awww` and the
+    # binaries followed; the old `swww` spelling is a deprecated alias that
+    # evaluates with a warning.
+    awww
+    (writeShellApplication {
+      name = "wallpaper";
+      runtimeInputs = with pkgs; [ awww coreutils findutils ];
+      text = builtins.readFile ../scripts/wallpaper.sh;
+    })
     waybar
     wofi
     cliphist
@@ -166,14 +192,11 @@
     # Browser. qutebrowser renders with QtWebEngine — Chromium's Blink/V8 — but
     # ships only a minimal keyboard-driven shell on top, which makes it the
     # lightest Chromium available in nixpkgs. It is also vim-keybound by
-    # default, matching the evil-mode workflow everywhere else here.
+    # default, matching the Neovim workflow everywhere else here.
     #
     # Worth knowing: the engine is the bulk of the closure, so this is lighter
     # at runtime, not on disk. Every Chromium variant is roughly the same size.
     qutebrowser
-
-    kdePackages.kate
-    kdePackages.konsole
 
     qemu
     qemu-utils

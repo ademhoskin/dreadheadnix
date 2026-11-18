@@ -64,15 +64,13 @@ sudo nixos-rebuild switch --flake github:ademhoskin/dreadheadnix#inspiron
 
 These compose with `bs` — `cfg`, then `bs` on a section of the file.
 
-**`EDITOR` is `nvim`, not Emacs.** `Claude Code`, `git commit` and `frg` all use
-it. If you switch fully to Doom and want `emacsclient` instead, that is the
-variable to change.
+**`EDITOR` is `nvim`.** `Claude Code`, `git commit` and `frg` all use it.
 
 ## Search and files
 
 | Tool | Use | Wired in |
 | --- | --- | --- |
-| **ripgrep** (`rg`) | Fast recursive grep | `frg`; Doom's search |
+| **ripgrep** (`rg`) | Fast recursive grep | `frg`; Neovim's project search |
 | **fd** | Friendlier `find` | Nothing — standalone |
 | **bat** | `cat` with syntax highlighting | `cat`/`catp` aliases, `bs`, the fzf preview in `frg` |
 | **eza** | Modern `ls` | `ls`, `ll`, `la`, `tree` aliases replace the originals |
@@ -92,7 +90,8 @@ catp file       # paged and fully decorated; use this to actually read something
 ```
 
 `cat` is safe to keep aliased: bat drops colour on its own when stdout is not a
-terminal, so `cat f | grep x` behaves as expected.
+terminal, so `cat f | grep x` behaves as expected. `BAT_THEME` is set to
+`Visual Studio Dark+`, so both aliases match the terminal palette.
 
 **Jumping to a section.** `bs` opens a file at the first heading matching a
 string and highlights that line:
@@ -138,39 +137,68 @@ work are the pager, the `diffFilter` (this is what colours `git add -p`), and
 | Tool | Use | Wired in |
 | --- | --- | --- |
 | **tmux** | Terminal multiplexer | `dotfiles/tmux/tmux.conf`, plugins via tpm |
-| **alacritty** | Terminal | `dotfiles/alacritty/alacritty.toml` |
-| **kitty** | Terminal | `dotfiles/kitty/kitty.conf` |
+| **alacritty** | The terminal | `dotfiles/alacritty/alacritty.toml` is symlinked; `$terminal` in Hyprland points at it |
 
 tmux's prefix is **`Ctrl-A`**, not the default `Ctrl-B`. `base-index` is 1, so
 windows start at 1. tpm is cloned at activation rather than packaged — see the
 comment in `home-manager/home.nix` for why.
 
+## Fonts and wallpaper
+
+Fonts are system-wide in `nixos/configuration.nix`, so SDDM and the Hyprland
+session see them too, not just shells. JetBrainsMono Nerd Font is the
+monospace/terminal face. Noto Sans/Serif/Mono, Noto Color Emoji, DejaVu,
+Liberation, Symbols Nerd Font and Font Awesome cover everything outside the
+Nerd Font glyph set. Verify after a rebuild:
+
+```sh
+fc-match monospace          # expect JetBrainsMono Nerd Font
+fc-list | grep -i 'Noto Color Emoji'
+```
+
+For a font nixpkgs does not package, drop it in `~/.local/share/fonts` and run
+`fc-cache -f`. It stays outside the store and survives rebuilds.
+
+Wallpapers are not in the repo. `wallpaper <image>` copies the image into
+`~/Pictures/wallpapers`, applies it through the `awww` daemon (the nixpkgs
+26.05 name for swww), and records it in `~/.config/awww/current`:
+
+```sh
+wallpaper ~/Downloads/foo.jpg
+wallpaper --list
+wallpaper --random
+wallpaper --restore     # what Hyprland runs at login
+```
+
+The binaries are `awww`/`awww-daemon`; the old `swww` invocation does not exist
+in this package.
+
 ## Editors
 
 | Tool | Use | Wired in |
 | --- | --- | --- |
-| **Doom Emacs** | The default editor | `dotfiles/doom/` — `init.el`, `config.el`, `packages.el` |
-| **Neovim** + LazyVim | Secondary editor | `dotfiles/nvim/` |
-
-Doom is cloned at activation because `doom sync` writes into `~/.config/emacs`;
-only the three config files are symlinked. **After editing `init.el` or
-`packages.el`, run `~/.config/emacs/bin/doom sync`.**
-
-Doom skips a module it cannot resolve with no error and no warning — a typo
-costs you the feature silently.
+| **Neovim** + LazyVim | The editor | `dotfiles/nvim/` |
 
 LazyVim's `lazyvim.json` and `lazy-lock.json` are seeded as writable copies
 rather than symlinks, because LazyVim rewrites both at runtime and a store
-symlink is read-only.
+symlink is read-only. The `lua` subtree is symlinked whole — LazyVim only reads
+it.
 
-**Neovim has an AI assistant Doom does not.** `avante.nvim` is configured for
-DeepSeek in `dotfiles/nvim/lua/plugins/avante.lua`. There is no equivalent in
-the Doom config.
+`config.lsp` defines `:LspInfo`, `:LspStart`, `:LspStop` and `:LspRestart`.
+Neovim does not ship them, and `nvim-lspconfig` removed its copies, so without
+this file LazyVim's `<leader>cl` mapping fails silently.
+
+**AI completion is Minuet**, configured in
+`dotfiles/nvim/lua/plugins/minuet.lua` against DeepSeek's native FIM endpoint.
+`<S-Tab>` accepts the whole suggestion, `<A-y>` one line, `<A-z>` N lines,
+`<A-n>`/`<A-p>` cycle, `<A-e>` dismiss. `<Tab>` stays with LazyVim for snippet
+jumps and indentation. Minuet has no word-level accept, so there is no `<A-w>`
+binding.
 
 ## Languages
 
-Each entry is the compiler, the language server and the formatter. The LSPs are
-consumed by whichever editor you use.
+Each entry is the compiler, the language server and the formatter. Neovim
+consumes the LSPs through LazyVim's language extras.
 
 | Language | Compiler / runtime | LSP | Formatter | Debugger |
 | --- | --- | --- | --- | --- |
@@ -179,8 +207,10 @@ consumed by whichever editor you use.
 | Go | `go` | `gopls` | `gofumpt`, `gotools` | `delve` |
 | Zig | `zig` | `zls` | `zig fmt` | `gdb` |
 | Java | `jdk21` | `jdt-language-server` | — | `jdt-language-server` |
+| Kotlin | `kotlin` | `kotlin-language-server` | `ktlint` | — (adapter not packaged) |
 | .NET / C# | `dotnet-sdk` | `csharp-ls` | — | `netcoredbg` |
-| Node / JS / TS | `nodejs`, `bun`, `pnpm`, `yarn` | `typescript-language-server`, `vtsls` | `prettier` | `vscode-js-debug` |
+| Terraform / HCL | `terraform` | `terraform-ls` | `terraform fmt` | — |
+| Node / JS / TS | `nodejs`, `bun`, `pnpm`, `yarn` | `vtsls` | `prettier` | `vscode-js-debug` |
 | Python | `python3`, `uv`, `pipx` | `basedpyright` | `ruff`, `black`, `isort` | `python3Packages.debugpy` |
 | OCaml | `ocaml`, `opam`, `dune_3` | `ocamlPackages.ocaml-lsp` | — | — |
 | Nix | — | `nil` | `nixfmt` | — |
@@ -191,21 +221,25 @@ consumed by whichever editor you use.
 | Markdown | — | `marksman` | — | — |
 | SQL | — | `sqls` | — | — |
 | Docker | — | `dockerfile-language-server` | — | — |
+| CMake | `cmake`, `ninja` | `neocmakelsp` | — | — |
 | Build systems | `gnumake`, `cmake`, `ninja`, `pkg-config` | — | — |
 | Debugging | `gdb`, `valgrind`, `delve`, `lldb` | — | — |
 
 Notes:
 
-- **Two TypeScript servers are installed on purpose.** LazyVim's
-  `lang.typescript` extra defaults to `vtsls`; Doom's `javascript` module with
-  `+lsp` expects `typescript-language-server`. Installing only one leaves the
-  other editor silently without completions.
+- **`vtsls` is the only TypeScript server.** It is what LazyVim's
+  `lang.typescript` extra selects. `typescript-language-server` would be a
+  second process wrapping the same tsserver, so it is not installed.
 - **`ruff` does lint, format and LSP in one binary**, which overlaps `black` and
   `isort`. All three are installed; point your hooks at whichever you prefer
   rather than assuming one shadows the other.
 - **`nodejs` provides `npm`** — there is no separate `npm` package.
-- Debuggers are DAP adapters. Doom drives them through `dape`; see
-  `docs/doom.md`.
+- **Kotlin has no debug adapter here.** `kotlin-debug-adapter` is not a
+  nixpkgs attribute in 26.05, so LazyVim's Kotlin DAP configuration will not
+  launch. The LSP and `ktlint` work.
+- Debuggers are DAP adapters. LazyVim's `dap.core` extra drives them; the
+  adapters (`gdb`, `lldb`, `delve`, `debugpy`, `vscode-js-debug`, `netcoredbg`)
+  are on `PATH`.
 
 ### Package name ≠ binary name
 
@@ -223,10 +257,10 @@ nothing in any log:
 | `ruff` | `ruff` (serve with `ruff server`) |
 
 Everything else in the table above installs a binary of the same name:
-`clangd`, `rust-analyzer`, `gopls`, `zls`, `typescript-language-server`,
-`vtsls`, `tailwindcss-language-server`, `lua-language-server`,
+`clangd`, `rust-analyzer`, `gopls`, `zls`, `vtsls`,
+`tailwindcss-language-server`, `lua-language-server`,
 `bash-language-server`, `yaml-language-server`, `marksman`, `sqls`, `nil`,
-`csharp-ls`.
+`csharp-ls`, `kotlin-language-server`, `terraform-ls`, `neocmakelsp`.
 
 When adding a server, confirm the binary rather than the attribute:
 
@@ -245,9 +279,14 @@ nix-locate --top-level bin/basedpyright-langserver   # or check the package
 | Tool | Use | Wired in |
 | --- | --- | --- |
 | **claude-code** | Claude Code | `~/.claude/CLAUDE.md` + `settings.json` from `claude/` |
+| **Minuet** | Inline AI completion in Neovim | `dotfiles/nvim/lua/plugins/minuet.lua` |
 
 The credential is **not** in the repo. It is read at shell start from
-`~/.config/claude/env`, which is outside the tree:
+`~/.config/claude/env`, which is outside the tree. The same DeepSeek key feeds
+Claude Code's Anthropic-compatible endpoint and Minuet's native endpoint, so
+the shell derives `DEEPSEEK_API_KEY` from `ANTHROPIC_AUTH_TOKEN` when it is not
+already set. If the keys ever diverge, put `DEEPSEEK_API_KEY=...` in the same
+file.
 
 ```sh
 install -Dm600 /dev/null ~/.config/claude/env
@@ -275,4 +314,11 @@ something silently are `ripgrep` and `bat` (used by `frg`), `fzf` and `zoxide`
 Verify an attribute exists before adding it — several plausible names are not
 packages in nixpkgs 26.05, including `git-delta`, `goimports`, `debugpy`,
 `codelldb`, `tmuxPlugins.tpm`, and `nodePackages.*`. This is the class of error
-CI's eval step catches, because there is no Nix on the development machine.
+the eval step catches. On a machine with Nix, run that eval locally without
+building anything:
+
+```sh
+nix eval --raw .#nixosConfigurations.inspiron.config.system.build.toplevel.drvPath > /dev/null
+```
+
+CI still builds and rehearses the ISO; a local eval only proves it evaluates.

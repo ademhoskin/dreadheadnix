@@ -1,7 +1,7 @@
 # dreadheadnix
 
 NixOS flake for a Dell Inspiron 16 7630 2-in-1: flake + home-manager + disko,
-Hyprland, Doom Emacs. See `README.md` for install steps and repo layout.
+Hyprland, Neovim. See `README.md` for install steps and repo layout.
 
 Code style, commenting, doc-comment and commit conventions live in the global
 rules at `~/.claude/CLAUDE.md` (checked in here as `claude/CLAUDE.md`). They are
@@ -31,9 +31,16 @@ not repeated below.
 
 ## Verifying changes
 
-There is no Nix on the development machine, so nothing here can be evaluated
-locally. CI is what actually builds the config — a wrong option name or a broken
-import fails there, not here.
+Nix is available on the development machine, so the configuration can be
+evaluated locally without building anything:
+
+```sh
+nix eval --raw .#nixosConfigurations.inspiron.config.system.build.toplevel.drvPath > /dev/null
+nix eval --raw .#nixosConfigurations.inspironTest.config.system.build.toplevel.drvPath > /dev/null
+```
+
+That catches a wrong option name or a broken import in about a minute. CI still
+builds the ISO and rehearses the install; a local eval only proves evaluation.
 
 Two jobs, and they prove different things: `build-iso` shows the configuration
 evaluates and the ISO builds; `install-test` boots that ISO under UEFI in QEMU,

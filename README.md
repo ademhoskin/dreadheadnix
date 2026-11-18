@@ -2,7 +2,7 @@
 
 A NixOS configuration for a **Dell Inspiron 16 7630 2-in-1** (Intel 13th gen, Iris Xe, Intel AX211 Wi-Fi, touchscreen, 360° hinge).
 
-Flake + home-manager + disko. Hyprland as the desktop. Doom Emacs for editing. The installer is a **custom ISO with this repo baked in**, built by GitHub Actions, so installing is: boot the USB, run one command.
+Flake + home-manager + disko. Hyprland as the desktop, Neovim (LazyVim) as the editor. The installer is a **custom ISO with this repo baked in**, built by GitHub Actions, so installing is: boot the USB, run one command.
 
 ## Install
 
@@ -29,7 +29,7 @@ sudo dd if=dreadheadnix.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
 Building locally works too, if you have Nix: `nix build .#nixosConfigurations.installer.config.system.build.isoImage`
 
-### 3. Boot the laptop from it and install
+### 2. Boot the laptop from it and install
 
 The live environment has NetworkManager, so `nmtui` gets you on Wi-Fi:
 
@@ -42,7 +42,7 @@ sudo /etc/dreadheadnix/install.sh
 
 Override the defaults if needed: `DISK=/dev/nvme0n1 MOUNT=/mnt sudo -E /etc/dreadheadnix/install.sh`
 
-### 4. Reboot
+### 3. Reboot
 
 ```sh
 sudo reboot
@@ -96,31 +96,65 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `nixos/disko.nix` | Disk layout: GPT, 1 GiB ESP, Btrfs with `@root`/`@home`/`@nix`/`@log` |
 | `nixos/tablet.nix` | 2-in-1 support: accelerometer rotation + on-screen keyboard |
 | `nixos/installer.nix` | The custom ISO: bakes the repo in at `/etc/dreadheadnix` |
-| `home-manager/home.nix` | Shell, git, zsh/p10k, Doom Emacs, dev toolchain |
+| `home-manager/home.nix` | Shell, git, zsh/p10k, Neovim, dev toolchain |
 | `docs/toolchain.md` | Every dev tool: what it is, how to use it, and what it's wired into |
-| `docs/doom.md` | Doom Emacs workflow — leader menu, LSP, debugger, git, Neovim translation |
 | `install.sh` | Runs on the ISO: disko, then `nixos-install` |
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
-| `dotfiles/` | Hyprland, alacritty, kitty, tmux, nvim, Doom, p10k, wallpaper |
+| `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
+| `dotfiles/` | Hyprland, alacritty, tmux, nvim, p10k, Claude config |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
-## Editors
+## Editor and terminal
 
-**Doom Emacs** is the default, with evil mode. `dotfiles/doom/` holds `init.el` (the module list), `config.el` (settings), and `packages.el` (extra packages).
+**Neovim** (LazyVim) is the editor. `dotfiles/nvim/` holds the config. Its
+`lazyvim.json` and `lazy-lock.json` are seeded as *writable* copies on first
+activation rather than symlinked, because LazyVim rewrites both at runtime and a
+read-only store path would break plugin changes. That is also why
+`~/.config/nvim` is symlinked file-by-file rather than as a whole directory.
 
-Note that Doom skips a module it cannot resolve without any error or warning — a typo in `init.el` costs you the feature and tells you nothing.
+`config.lsp` restores `:LspInfo`, `:LspStart`, `:LspStop` and `:LspRestart`.
+Neovim does not ship them, and `nvim-lspconfig` removed its copies.
 
-**[docs/doom.md](docs/doom.md) is the orientation guide** — the leader menu, LSP and debugger bindings, magit, and a Neovim-to-Doom translation table. Worth reading if you are arriving from Neovim, which is how this was written.
+AI completion is **Minuet**, configured in
+`dotfiles/nvim/lua/plugins/minuet.lua` against DeepSeek's native FIM endpoint.
+`<Tab>` stays with LazyVim for snippet jumps and indentation. `<S-Tab>` accepts
+the whole suggestion, `<A-y>` one line, `<A-z>` N lines, `<A-n>`/`<A-p>` cycle,
+and `<A-e>` dismisses. Minuet has no word-level accept, so there is no `<A-w>`
+binding.
 
-Doom cannot live in the Nix store, because `doom sync` compiles packages into `~/.config/emacs/.local`. So `home-manager` clones Doom into `~/.config/emacs` on first activation and symlinks only the three config files. After changing `init.el` or `packages.el`:
+**Alacritty** is the terminal. `dotfiles/alacritty/alacritty.toml` is symlinked
+and uses the same VS Code Dark+ palette as Neovim and tmux.
+
+## Fonts and wallpaper
+
+Fonts are system-wide in `nixos/configuration.nix`, so SDDM and the Hyprland
+session get them too. JetBrainsMono Nerd Font is the monospace face; Noto
+Sans/Serif/Mono, Noto Color Emoji, DejaVu, Liberation, Symbols Nerd Font and
+Font Awesome cover everything outside the Nerd Font glyph set.
 
 ```sh
-~/.config/emacs/bin/doom sync
+fc-match monospace              # expect JetBrainsMono Nerd Font
+fc-list | grep -i 'Noto Color Emoji'
 ```
 
-If the `:term vterm` module fails to compile, either run `doom sync` again once `libvterm` has settled, or switch that one module out in `dotfiles/doom/init.el`.
+A font nixpkgs does not package (SF Mono, for example) can be dropped into
+`~/.local/share/fonts` and picked up with `fc-cache -f`. It stays outside the
+store and survives rebuilds.
 
-**Neovim** (LazyVim) is also configured. Its `lazyvim.json` and `lazy-lock.json` are seeded as *writable* copies on first activation rather than symlinked, because LazyVim rewrites both at runtime and a read-only store path would break plugin changes. That is also why `~/.config/nvim` is symlinked file-by-file rather than as a whole directory.
+The repo does **not** carry a wallpaper. `wallpaper` copies the image into
+`~/Pictures/wallpapers`, applies it through the `awww` daemon (nixpkgs 26.05's
+name for swww), and remembers it in `~/.config/awww/current`:
+
+```sh
+wallpaper ~/Downloads/foo.jpg   # install and apply
+wallpaper --list                # what is installed
+wallpaper --random              # pick one
+wallpaper --restore             # what Hyprland runs at login
+```
+
+The binaries are `awww`/`awww-daemon`; the old `swww` command name does not
+exist in the package. Swapping an image is a command, not a rebuild or a
+commit.
 
 ## 2-in-1 notes
 
@@ -157,30 +191,27 @@ This repo is **public**. Nothing secret goes in it.
 
   Note the variable name: **`ANTHROPIC_AUTH_TOKEN`**, not `ANTHROPIC_API_KEY`. DeepSeek's endpoint takes the former, and setting the wrong one produces an auth failure that looks like a bad key.
 
+  The same key is DeepSeek's native API (Minuet). The shell derives
+  `DEEPSEEK_API_KEY` from it when it is not already set, so one file covers
+  both. If the keys ever diverge, add `DEEPSEEK_API_KEY=...` to the same file.
+
   It cannot go in `home.sessionVariables`: those are evaluated at build time and land in the world-readable Nix store.
 
 ## After install
 
-### 1. Required, not optional: sync Doom
+### 1. Required: add the Claude token
 
-Doom is cloned into `~/.config/emacs` but has no packages until this runs. Skip it and you have no working editor.
-
-```sh
-~/.config/emacs/bin/doom sync
-```
-
-### 2. Required: add the Claude token
-
-Claude Code is installed and pointed at DeepSeek, but has no credential — it lives outside the repo because this repo is public.
+Claude Code is installed and pointed at DeepSeek, but has no credential — it lives outside the repo because this repo is public. The same key feeds Minuet, so this is the only secret setup.
 
 ```sh
 install -Dm600 /dev/null ~/.config/claude/env
 printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
 ```
 
-Open a new shell and `claude` should start. See [Claude Code](#claude-code) below.
+Open a new shell and `claude` should start, and Minuet should have
+`DEEPSEEK_API_KEY`. See [Claude Code](#claude-code) below.
 
-### 3. Rebuild from what was just installed
+### 2. Rebuild from what was just installed
 
 ```sh
 sudo nixos-rebuild switch --flake /etc/dreadheadnix#inspiron
@@ -194,7 +225,7 @@ To actually move forward, point at something that moves:
 sudo nixos-rebuild switch --flake github:ademhoskin/dreadheadnix#inspiron
 ```
 
-### 4. Verify the hardware
+### 3. Verify the hardware
 
 CI proves the config evaluates. It cannot prove any of this, because it has no Dell:
 
@@ -222,4 +253,4 @@ Webcam is the one item with no reliable way to check from here — try any video
 
 - **Webcam** is unverified. Some 13th-gen Dells route the camera through IPU6, which needs extra configuration.
 - **Hibernation** is not set up. `zramSwap` covers memory pressure, and `criticalPowerAction` is `PowerOff` because there is no disk swap to hibernate into. Adding a swap partition would enable it.
-- The two `windowrule` lines in `dotfiles/hypr/hyprland.conf` are commented out: they use Hyprland v1 syntax, removed in versions newer than those dotfiles were written for. See the comment there.
+- The two `windowrule` lines in `dotfiles/hypr/hyprland.conf` use the current Hyprland 0.55 matcher/effect syntax. Older v1 spellings are rejected at startup, so do not simplify them back.
