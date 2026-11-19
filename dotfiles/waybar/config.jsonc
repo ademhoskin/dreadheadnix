@@ -99,7 +99,7 @@
   },
 
   // StatusNotifier tray. Nothing in the base system publishes icons here, but
-  // qutebrowser, virt-manager and anything else that does will land here.
+  // Chrome, virt-manager and anything else that does will land here.
   "tray": {
     "icon-size": 16,
     "spacing": 8

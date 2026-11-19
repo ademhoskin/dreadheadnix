@@ -217,14 +217,13 @@ in
     brightnessctl
     qt6Packages.qt6ct
 
-    # Browser. qutebrowser renders with QtWebEngine — Chromium's Blink/V8 — but
-    # ships only a minimal keyboard-driven shell on top, which makes it the
-    # lightest Chromium available in nixpkgs. It is also vim-keybound by
-    # default, matching the Neovim workflow everywhere else here.
-    #
-    # Worth knowing: the engine is the bulk of the closure, so this is lighter
-    # at runtime, not on disk. Every Chromium variant is roughly the same size.
-    qutebrowser
+    # Browser. Google Chrome, with VA-API hardware decode switched on. The
+    # nixpkgs wrapper already links libva and sets the driver runpath, but it
+    # takes libva support for granted rather than enabling the decoder, so
+    # without these feature flags video decodes on the CPU.
+    (google-chrome.override {
+      commandLineArgs = "--enable-features=VaapiVideoDecodeLinuxGL,VaapiVideoDecoder";
+    })
 
     qemu
     qemu-utils

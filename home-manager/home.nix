@@ -181,12 +181,12 @@ in {
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      "text/html" = "org.qutebrowser.qutebrowser.desktop";
-      "application/xhtml+xml" = "org.qutebrowser.qutebrowser.desktop";
-      "x-scheme-handler/http" = "org.qutebrowser.qutebrowser.desktop";
-      "x-scheme-handler/https" = "org.qutebrowser.qutebrowser.desktop";
-      "x-scheme-handler/about" = "org.qutebrowser.qutebrowser.desktop";
-      "x-scheme-handler/unknown" = "org.qutebrowser.qutebrowser.desktop";
+      "text/html" = "google-chrome.desktop";
+      "application/xhtml+xml" = "google-chrome.desktop";
+      "x-scheme-handler/http" = "google-chrome.desktop";
+      "x-scheme-handler/https" = "google-chrome.desktop";
+      "x-scheme-handler/about" = "google-chrome.desktop";
+      "x-scheme-handler/unknown" = "google-chrome.desktop";
     };
   };
 
@@ -198,9 +198,10 @@ in {
     # as the terminal and Neovim instead of using Monokai Extended.
     BAT_THEME = "Catppuccin Mocha";
 
-    # QTWEBENGINE_CHROMIUM_FLAGS is set in dotfiles/hypr/hyprland.conf instead.
-    # home.sessionVariables only reaches shells and systemd user units, so a
-    # qutebrowser launched from a keybind would not see it there.
+    # Video decode flags live in the wrapper itself (see the google-chrome
+    # override in nixos/configuration.nix), not in session variables: this
+    # block only reaches shells and systemd user units, so Chrome started from
+    # a keybind or wofi would never see anything set here.
 
     # DEEPSEEK_API_KEY is deliberately absent: home.sessionVariables are
     # evaluated at build time, so anything here lands in the world-readable
