@@ -204,7 +204,8 @@ binding.
 ## Languages
 
 Each entry is the compiler, the language server and the formatter. Neovim
-consumes the LSPs through LazyVim's language extras.
+consumes the LSPs through LazyVim's language extras; D has no LazyVim extra,
+so `serve-d` is installed but has to be attached through `lspconfig` by hand.
 
 | Language | Compiler / runtime | LSP | Formatter | Debugger |
 | --- | --- | --- | --- | --- |
@@ -212,6 +213,7 @@ consumes the LSPs through LazyVim's language extras.
 | Rust | `cargo`, `rustc` | `rust-analyzer` | `rustfmt` | `lldb` |
 | Go | `go` | `gopls` | `gofumpt`, `gotools` | `delve` |
 | Zig | `zig` | `zls` | `zig fmt` | `gdb` |
+| D | `ldc` (ldc2), `dub` | `serve-d` | `dfmt` | `gdb` |
 | Java | `jdk21` | `jdt-language-server` | — | `jdt-language-server` |
 | Kotlin | `kotlin` | `kotlin-language-server` | `ktlint` | — (adapter not packaged) |
 | .NET / C# | `dotnet-sdk` | `csharp-ls` | — | `netcoredbg` |

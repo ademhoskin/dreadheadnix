@@ -352,6 +352,16 @@ in {
     # Zig
     zig
 
+    # D. LDC is the LLVM-based compiler: faster than dmd, and dub picks it up
+    # as ldc2. dtools carries rdmd and dustmite; dfmt and dscanner are separate
+    # toplevel attributes.
+    ldc
+    dub
+    dtools
+    dfmt
+    dscanner
+    serve-d   # language server
+
     # Java / Kotlin / .NET
     jdk21
     kotlin
