@@ -186,6 +186,9 @@ in
     jq
 
     alacritty
+    # The image-capable terminal. Alacritty has no inline-image protocol;
+    # kitty implements its own, which is what makes `kitten icat` work.
+    kitty
     kdePackages.dolphin
     # Wallpaper daemon. nixpkgs 26.05 renamed the attribute to `awww` and the
     # binaries followed; the old `swww` spelling is a deprecated alias that

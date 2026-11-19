@@ -4,7 +4,7 @@
 //
 // The bar is a floating glass slab, not an edge-to-edge strip: the margins
 // below inset the layer surface so Hyprland's blur samples the desktop
-// behind it, and style.css draws the 14px rounded aqua border.
+// behind it, and style.css draws the 14px rounded violet border.
 //
 // JSONC, not JSON: waybar parses comments, and the ones below are the only
 // record of why each module reads the way it does.
@@ -87,13 +87,13 @@
       "weeks-pos": "right",
       "on-scroll": 1,
       "format": {
-        // Frutiger Zen accents: aqua for the month, sky for weekday
-        // headings, sun for today, muted for week numbers.
-        "months": "<span color='#7fe3d4'><b>{}</b></span>",
-        "days": "<span color='#e6f6f3'>{}</span>",
-        "weeks": "<span color='#89aaa8'>W{}</span>",
-        "weekdays": "<span color='#6cc7f0'><b>{}</b></span>",
-        "today": "<span color='#f0e2a6'><b>{}</b></span>"
+        // Vaporwave accents: violet for the month, orange for weekday
+        // headings, amber for today, muted for week numbers.
+        "months": "<span color='#b967ff'><b>{}</b></span>",
+        "days": "<span color='#f6ecf8'>{}</span>",
+        "weeks": "<span color='#a78bb8'>W{}</span>",
+        "weekdays": "<span color='#ff7a2d'><b>{}</b></span>",
+        "today": "<span color='#ffd27a'><b>{}</b></span>"
       }
     }
   },

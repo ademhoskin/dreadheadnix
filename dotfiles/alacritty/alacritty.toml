@@ -11,22 +11,27 @@ opacity = 0.96
 padding = { x = 8, y = 6 }
 blur = false
 
-# Frutiger Zen palette. The background is a deep teal-black rather than
-# pure black, so the aqua cursor and status accents read as light through
-# water instead of harsh white. Keep in sync with dotfiles/tmux and
-# dotfiles/bottom.
+# Vaporwave palette. The background is a deep aubergine-black rather than
+# pure black, so the orange cursor and violet accents read as a sunset glow
+# rather than harsh white. Keep in sync with dotfiles/tmux, dotfiles/bottom,
+# dotfiles/p10k.zsh and dotfiles/nvim.
+#
+# Palette:
+#   base #07030d  surface #140a1e  raised #241236  selection #33194d
+#   text #f6ecf8  muted #a78bb8
+#   violet #b967ff  magenta #ff4fa3  orange #ff7a2d  amber #ffd27a
 [colors]
-primary = { background = "#06171c", foreground = "#e6f6f3" }
-# The 16 ANSI slots map onto the palette. Magenta has no palette entry, so
-# it is a soft lavender derived from sky and rose; the bright set is tinted
-# lighter for legibility on the teal-black background.
-normal = { black = "#06171c", red = "#ff9aa8", green = "#a9e5a0", yellow = "#f0e2a6", blue = "#6cc7f0", magenta = "#c3a6e8", cyan = "#7fe3d4", white = "#e6f6f3" }
-bright = { black = "#89aaa8", red = "#ffc0c8", green = "#c8f0c2", yellow = "#f8f0c8", blue = "#a5dbf7", magenta = "#e0c4f2", cyan = "#b0f4ec", white = "#ffffff" }
+primary = { background = "#07030d", foreground = "#f6ecf8" }
+# The 16 ANSI slots map onto the palette. Green and cyan stay cool so they
+# are distinguishable from the violet/orange pair, but they are muted rather
+# than neon: the terminal should still read as purple and orange overall.
+normal = { black = "#07030d", red = "#ff6b81", green = "#7ee2a8", yellow = "#ffd27a", blue = "#8f7bff", magenta = "#ff4fa3", cyan = "#6fe3e1", white = "#e9ddf0" }
+bright = { black = "#6b5478", red = "#ff9ab0", green = "#a6f0c6", yellow = "#ffe3a8", blue = "#b3a3ff", magenta = "#ff86bd", cyan = "#a5f2f0", white = "#ffffff" }
 # Selection uses the raised surface so highlighted text stays legible
 # without introducing a colour outside the palette.
-selection = { background = "#123741", foreground = "#e6f6f3" }
-# Aqua cursor, dark teal text inside it.
-cursor = { text = "#06171c", cursor = "#7fe3d4" }
+selection = { background = "#33194d", foreground = "#f6ecf8" }
+# Orange cursor, dark aubergine text inside it.
+cursor = { text = "#07030d", cursor = "#ff7a2d" }
 
 [cursor]
 style = "Block"

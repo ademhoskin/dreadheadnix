@@ -2,31 +2,32 @@
  * picker and every sysmenu menu. Symlinked to ~/.config/wofi/style.css by
  * home-manager/home.nix.
  *
- * Frutiger Zen palette, same values as dotfiles/hypr/hyprland.conf and the
- * bar. The window background is deliberately translucent: the matching
- * `layerrule = blur on` / `ignore_alpha` entries in hyprland.conf blur the
- * wallpaper through it, so the panel reads as frosted aqua glass. The body
- * alpha has to stay above the `ignorealpha` threshold (0.2) for the blur to
- * apply; the fully transparent corners fall below it and stay cut out.
- * Raising the background alpha without raising the threshold (or vice versa)
- * makes the corners turn opaque and square.
+ * Vaporwave palette, same values as dotfiles/hypr/hyprland.conf, the bar and
+ * pkgs/vaporwave-wallpaper.nix. The window background is deliberately
+ * translucent: the matching `layerrule = blur on` / `ignore_alpha` entries in
+ * hyprland.conf blur the wallpaper through it, so the panel reads as smoked
+ * aubergine glass. The body alpha has to stay above the `ignorealpha`
+ * threshold (0.2) for the blur to apply; the fully transparent corners fall
+ * below it and stay cut out. Raising the background alpha without raising the
+ * threshold (or vice versa) makes the corners turn opaque and square.
  *
- * Colours: base #06171c, surface #0c2830, raised #123741, text #e6f6f3,
- * muted #89aaa8, aqua #7fe3d4, sky #6cc7f0.
+ * Colours: base #07030d, surface #140a1e, raised #241236, text #f6ecf8,
+ * muted #a78bb8, violet #b967ff, magenta #ff4fa3, orange #ff7a2d,
+ * amber #ffd27a.
  */
 
 window {
   margin: 0;
   padding: 0;
-  /* 2px aqua keeps the glass edge visible against both bright and dark
-   * wallpapers; a 1px border disappears at rounding 14. */
-  border: 2px solid #7fe3d4;
+  /* 2px violet keeps the glass edge visible against both the bright sunset
+   * band and the dark sky; a 1px border disappears at rounding 14. */
+  border: 2px solid #b967ff;
   border-radius: 14px;
-  /* 0.86 keeps the body well above the 0.2 ignorealpha threshold in
+  /* 0.88 keeps the body well above the 0.2 ignorealpha threshold in
    * hyprland.conf, so the glass blurs while the transparent corners are
    * skipped. */
-  background-color: rgba(6, 23, 28, 0.86);
-  color: #e6f6f3;
+  background-color: rgba(7, 3, 13, 0.88);
+  color: #f6ecf8;
   font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
   font-size: 13px;
 }
@@ -34,17 +35,17 @@ window {
 #input {
   margin: 10px;
   padding: 8px 12px;
-  border: 1px solid rgba(108, 199, 240, 0.55);
+  border: 1px solid rgba(255, 122, 45, 0.55);
   border-radius: 10px;
-  background-color: rgba(12, 40, 48, 0.85);
-  color: #e6f6f3;
-  caret-color: #7fe3d4;
+  background-color: rgba(36, 18, 54, 0.88);
+  color: #f6ecf8;
+  caret-color: #ff7a2d;
 }
 
-/* Sky for the resting edge, aqua once the field owns focus, so the two
+/* Orange for the resting edge, violet once the field owns focus, so the two
  * palette accents track the window border gradient. */
 #input:focus {
-  border-color: #7fe3d4;
+  border-color: #b967ff;
 }
 
 #inner-box {
@@ -69,23 +70,23 @@ window {
   padding: 8px 12px;
   border-radius: 10px;
   background-color: transparent;
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
-/* An aqua wash rather than a solid fill: the wallpaper still shows through
+/* A violet wash rather than a solid fill: the wallpaper still shows through
  * the highlight, which is what sells the frosted panel. */
 #entry:selected {
-  background-color: rgba(127, 227, 212, 0.22);
-  color: #e6f6f3;
+  background-color: rgba(185, 103, 255, 0.24);
+  color: #f6ecf8;
 }
 
 #text {
   margin: 0;
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
 #text:selected {
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
 #img {

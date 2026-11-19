@@ -1,19 +1,25 @@
 /* Waybar styling. Symlinked to ~/.config/waybar/style.css by
  * home-manager/home.nix.
  *
- * Frutiger Zen: a floating pane of smoked aqua glass. The base/surface/
- * raised colours come from the shared palette; text is never pure white and
- * the glass is never pure black, so the bar reads as part of a bright,
- * airy desktop rather than a hole in it.
+ * Vaporwave: a floating slab of smoked aubergine glass over a purple/orange
+ * sunset. The base/surface/raised colours come from the shared palette (also
+ * in dotfiles/hypr/hyprland.conf and pkgs/vaporwave-wallpaper.nix); text is
+ * never pure white and the glass is never pure black, so the bar reads as part
+ * of a dark sunset rather than a hole cut in it.
  *
  * The translucency is deliberate: Hyprland's blur (configured in
- * dotfiles/hypr/hyprland.conf by another lane) samples the desktop behind
- * the layer surface. The gradients are aqua-tinted rather than grey so the
- * tint survives the blur.
+ * dotfiles/hypr/hyprland.conf) samples the desktop behind the layer surface.
+ * The gradients are plum-tinted rather than grey so the tint survives the
+ * blur.
  *
  * JetBrainsMono Nerd Font carries both the text and the glyphs in
  * config.jsonc, so the bar needs no second icon font. "Font Awesome 6 Free"
  * is a fallback for any glyph the Nerd Font patched out.
+ *
+ * Palette:
+ *   base #07030d  surface #140a1e  raised #241236
+ *   text #f6ecf8  muted #a78bb8   dim #6b5478
+ *   violet #b967ff  magenta #ff4fa3  orange #ff7a2d  amber #ffd27a
  */
 
 * {
@@ -25,22 +31,23 @@
 }
 
 /* The floating slab. Margins live in config.jsonc, so the rounded corners
- * here are what the compositor and blur see. The border is a soft aqua
- * rather than a hard line: it should catch the light, not frame the bar. */
+ * here are what the compositor and blur see. The border is a soft violet
+ * rather than a hard line: it should catch the sunset light, not frame the
+ * bar. */
 window#waybar {
   /* Keep the theme's solid window colour out of the way; the gradient's own
    * alpha is what lets the compositor blur show through. */
   background-color: transparent;
   background-image: linear-gradient(
     135deg,
-    rgba(18, 55, 65, 0.82) 0%,
-    rgba(12, 40, 48, 0.76) 48%,
-    rgba(6, 23, 28, 0.80) 100%
+    rgba(36, 18, 54, 0.84) 0%,
+    rgba(20, 10, 30, 0.78) 48%,
+    rgba(7, 3, 13, 0.82) 100%
   );
-  color: #e6f6f3;
-  border: 1px solid rgba(127, 227, 212, 0.32);
+  color: #f6ecf8;
+  border: 1px solid rgba(185, 103, 255, 0.38);
   border-radius: 14px;
-  box-shadow: 0 6px 24px rgba(6, 23, 28, 0.45), inset 0 1px 0 rgba(230, 246, 243, 0.06);
+  box-shadow: 0 6px 24px rgba(7, 3, 13, 0.5), inset 0 1px 0 rgba(246, 236, 248, 0.06);
 }
 
 /* Every module gets the same horizontal rhythm; per-module rules below only
@@ -67,38 +74,39 @@ window#waybar {
   padding: 0 9px;
   margin: 5px 2px;
   border-radius: 9px;
-  color: #89aaa8;
+  color: #a78bb8;
   background: transparent;
   transition: background 140ms ease, color 140ms ease;
 }
 
 #workspaces button:hover {
-  color: #e6f6f3;
-  background: rgba(127, 227, 212, 0.20);
+  color: #f6ecf8;
+  background: rgba(185, 103, 255, 0.22);
 }
 
-/* The active workspace is the one bright pill in the bar. Dark text on a
- * saturated aqua keeps the contrast well above 4.5:1. */
+/* The active workspace is the one bright pill in the bar: Ubuntu orange
+ * bleeding into sunset violet. Dark text on that gradient keeps the contrast
+ * well above 4.5:1. */
 #workspaces button.active {
-  color: #06171c;
+  color: #07030d;
   font-weight: bold;
-  background-image: linear-gradient(180deg, #a9f2e6 0%, #7fe3d4 55%, #6cc7f0 100%);
-  box-shadow: 0 0 10px rgba(127, 227, 212, 0.35);
+  background-image: linear-gradient(180deg, #ffb066 0%, #ff7a2d 52%, #b967ff 100%);
+  box-shadow: 0 0 10px rgba(185, 103, 255, 0.4);
 }
 
 #workspaces button.urgent {
-  color: #06171c;
-  background-image: linear-gradient(180deg, #ffb3be 0%, #ff9aa8 100%);
+  color: #07030d;
+  background-image: linear-gradient(180deg, #ff9ac4 0%, #ff4fa3 100%);
 }
 
 #workspaces button.empty {
-  color: #4d6a68;
+  color: #5d4668;
 }
 
 /* --- Window title --- */
 
 #window {
-  color: #89aaa8;
+  color: #a78bb8;
   font-style: italic;
 }
 
@@ -111,13 +119,13 @@ window#waybar {
 /* A quiet glass chip, not a second active pill, so two bright elements do
  * not compete for attention. */
 #clock {
-  color: #7fe3d4;
+  color: #b967ff;
   font-weight: bold;
   margin: 5px 2px;
   padding: 0 12px;
   border-radius: 9px;
-  background: rgba(127, 227, 212, 0.10);
-  border: 1px solid rgba(127, 227, 212, 0.18);
+  background: rgba(185, 103, 255, 0.10);
+  border: 1px solid rgba(185, 103, 255, 0.20);
 }
 
 /* --- Tray --- */
@@ -137,108 +145,108 @@ window#waybar {
 /* --- Idle inhibitor: lit means the screen is being kept awake --- */
 
 #idle_inhibitor.activated {
-  color: #f0e2a6;
+  color: #ffd27a;
 }
 
 #idle_inhibitor.deactivated {
-  color: #4d6a68;
+  color: #5d4668;
 }
 
 /* --- Audio --- */
 
 #pulseaudio {
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
 #pulseaudio.muted {
-  color: #89aaa8;
+  color: #a78bb8;
 }
 
 /* --- Network --- */
 
 #network {
-  color: #a9e5a0;
+  color: #ffd27a;
 }
 
 #network.disconnected,
 #network.disabled {
-  color: #ff9aa8;
+  color: #ff4fa3;
 }
 
 /* --- Bluetooth --- */
 
 #bluetooth {
-  color: #6cc7f0;
+  color: #b967ff;
 }
 
 #bluetooth.disabled,
 #bluetooth.off {
-  color: #4d6a68;
+  color: #5d4668;
 }
 
 #bluetooth.connected {
-  color: #6cc7f0;
+  color: #b967ff;
 }
 
 /* --- Backlight and temperature --- */
 
 #backlight {
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
 #temperature {
-  color: #e6f6f3;
+  color: #f6ecf8;
 }
 
 #temperature.critical {
-  color: #ff9aa8;
+  color: #ff4fa3;
   animation: blink 1s steps(2) infinite;
 }
 
 /* --- Battery --- */
 
 #battery {
-  color: #a9e5a0;
+  color: #ffd27a;
 }
 
 #battery.charging,
 #battery.plugged {
-  color: #7fe3d4;
+  color: #b967ff;
 }
 
 #battery.warning:not(.charging) {
-  color: #f0e2a6;
+  color: #ff7a2d;
 }
 
 #battery.critical:not(.charging) {
-  color: #ff9aa8;
+  color: #ff4fa3;
   animation: blink 1s steps(2) infinite;
 }
 
 /* --- Power --- */
 
 #custom-power {
-  color: #89aaa8;
+  color: #a78bb8;
   padding: 0 12px 0 9px;
   margin: 5px 2px;
   border-radius: 9px;
 }
 
 #custom-power:hover {
-  color: #06171c;
-  background-image: linear-gradient(180deg, #ffb3be 0%, #ff9aa8 100%);
+  color: #07030d;
+  background-image: linear-gradient(180deg, #ff9ac4 0%, #ff4fa3 100%);
 }
 
 /* --- Tooltips (clock calendar, module details) --- */
 
 tooltip {
-  background: rgba(12, 40, 48, 0.96);
-  border: 1px solid rgba(127, 227, 212, 0.45);
+  background: rgba(20, 10, 30, 0.96);
+  border: 1px solid rgba(185, 103, 255, 0.45);
   border-radius: 10px;
 }
 
 tooltip label {
-  color: #e6f6f3;
+  color: #f6ecf8;
   padding: 6px;
 }
 
@@ -246,6 +254,6 @@ tooltip label {
  * stays inside the palette. */
 @keyframes blink {
   to {
-    color: #06171c;
+    color: #07030d;
   }
 }

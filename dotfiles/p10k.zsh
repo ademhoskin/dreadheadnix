@@ -37,21 +37,21 @@
   # Zsh >= 5.1 is required.
   [[ $ZSH_VERSION == (5.<1->*|<6->.*) ]] || return
 
-  # Frutiger Zen palette. These are true-colour hex values rather than
+  # Vaporwave palette. These are true-colour hex values rather than
   # 256-colour indexes, so the prompt matches dotfiles/alacritty exactly
   # even if the terminal's ANSI slots are remapped.
-  local text='#e6f6f3'
-  local muted='#89aaa8'
-  local aqua='#7fe3d4'
-  local sky='#6cc7f0'
-  local sun='#f0e2a6'
-  local rose='#ff9aa8'
+  local text='#f6ecf8'
+  local muted='#a78bb8'
+  local violet='#b967ff'
+  local orange='#ff7a2d'
+  local amber='#ffd27a'
+  local magenta='#ff4fa3'
 
   # Semantic aliases used by the segment options below.
   local grey=$muted
-  local red=$rose
-  local yellow=$sun
-  local cyan=$aqua
+  local red=$magenta
+  local yellow=$amber
+  local cyan=$violet
   local white=$text
 
   # Left prompt segments.
@@ -89,8 +89,8 @@
   # in Pure that makes prompt drift down whenever you use the Alt-C binding from fzf or similar.
   typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true
 
-  # Aqua prompt symbol if the last command succeeded.
-  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS}_FOREGROUND=$aqua
+  # Violet prompt symbol if the last command succeeded.
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS}_FOREGROUND=$violet
   # Rose prompt symbol if the last command failed.
   typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS}_FOREGROUND=$red
   # Default prompt symbol.
@@ -108,8 +108,8 @@
   typeset -g POWERLEVEL9K_VIRTUALENV_SHOW_PYTHON_VERSION=false
   typeset -g POWERLEVEL9K_VIRTUALENV_{LEFT,RIGHT}_DELIMITER=
 
-  # Aqua current directory.
-  typeset -g POWERLEVEL9K_DIR_FOREGROUND=$aqua
+  # Violet current directory.
+  typeset -g POWERLEVEL9K_DIR_FOREGROUND=$violet
 
   # Context format when root: user@host. The first part text, the rest muted.
   typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE="%F{$white}%n%f%F{$grey}@%m%f"
@@ -127,8 +127,8 @@
   # Sun previous command duration.
   typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND=$yellow
 
-  # Sky Git prompt. This makes stale prompts indistinguishable from up-to-date ones.
-  typeset -g POWERLEVEL9K_VCS_FOREGROUND=$sky
+  # Orange Git prompt. This makes stale prompts indistinguishable from up-to-date ones.
+  typeset -g POWERLEVEL9K_VCS_FOREGROUND=$orange
 
   # Disable async loading indicator to make directories that aren't Git repositories
   # indistinguishable from large Git repositories without known state.

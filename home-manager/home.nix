@@ -50,9 +50,9 @@ in {
     syntaxHighlighting = {
       enable = true;
       # The upstream default for comments is black, which is invisible on
-      # alacritty's #06171c. Leaf green keeps commented-out commands legible
-      # without competing with the aqua prompt.
-      styles.comment = "fg=#a9e5a0";
+      # alacritty's #07030d. Amber keeps commented-out commands legible
+      # without competing with the violet prompt.
+      styles.comment = "fg=#ffd27a";
     };
 
     history = {
@@ -226,6 +226,7 @@ in {
     ".config/tmux/tmux.conf".source = "${dotfiles}/tmux/tmux.conf";
     ".config/hypr/hyprland.conf".source = "${dotfiles}/hypr/hyprland.conf";
     ".config/alacritty/alacritty.toml".source = "${dotfiles}/alacritty/alacritty.toml";
+    ".config/kitty/kitty.conf".source = "${dotfiles}/kitty/kitty.conf";
     ".p10k.zsh".source = "${dotfiles}/p10k.zsh";
 
     # Waybar. Plain dotfiles rather than programs.waybar: the home-manager
