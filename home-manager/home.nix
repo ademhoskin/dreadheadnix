@@ -47,7 +47,13 @@ in {
     enableCompletion = true;
     # Both moved under a namespace; the enable* spellings are deprecated.
     autosuggestion.enable = true;
-    syntaxHighlighting.enable = true;
+    syntaxHighlighting = {
+      enable = true;
+      # The upstream default for comments is black, which is invisible on
+      # alacritty's #1e1e1e. Use VS Code Dark+'s comment green instead, so
+      # commented-out commands stay legible without competing with the prompt.
+      styles.comment = "fg=#6a9955";
+    };
 
     history = {
       size = 5000;

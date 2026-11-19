@@ -3,6 +3,16 @@
 #   nixos-rebuild switch --flake /etc/dreadheadnix#inspiron
 { config, lib, pkgs, inputs, ... }:
 
+let
+  # Home Manager's fixed backup suffix (backupFileExtension) collides the
+  # second time a managed path is replaced by a real file: activation then
+  # aborts on "would be clobbered by backing up". That happens here because
+  # `jcode setup-hotkey` rewrites ~/.config/hypr/hyprland.conf at runtime.
+  # A timestamped backup keeps repeated replacements survivable.
+  hmBackup = pkgs.writeShellScript "hm-backup" ''
+    exec ${pkgs.coreutils}/bin/mv -- "$1" "$1.$(${pkgs.coreutils}/bin/date +%Y%m%d%H%M%S).bak"
+  '';
+in
 {
   imports = [
     ./hardware.nix
@@ -245,7 +255,7 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    backupFileExtension = "hm-backup";
+    backupCommand = "${hmBackup}";
     users.dreadheadcoder = import ../home-manager/home.nix;
   };
 
