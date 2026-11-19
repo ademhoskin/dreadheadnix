@@ -137,7 +137,8 @@ work are the pager, the `diffFilter` (this is what colours `git add -p`), and
 | Tool | Use | Wired in |
 | --- | --- | --- |
 | **tmux** | Terminal multiplexer | `dotfiles/tmux/tmux.conf`, plugins via tpm |
-| **alacritty** | The terminal | `dotfiles/alacritty/alacritty.toml` is symlinked; `$terminal` in Hyprland points at it |
+| **kitty** | Default terminal; speaks the kitty graphics protocol, so images can be shown inline | `dotfiles/kitty/kitty.conf`; `$terminal` in Hyprland points at it |
+| **alacritty** | Fallback terminal; text only, no inline images | `dotfiles/alacritty/alacritty.toml` is symlinked |
 
 tmux's prefix is **`Ctrl-A`**, not the default `Ctrl-B`. `base-index` is 1, so
 windows start at 1. tpm is cloned at activation rather than packaged — see the
@@ -159,15 +160,16 @@ fc-list | grep -i 'Noto Color Emoji'
 For a font nixpkgs does not package, drop it in `~/.local/share/fonts` and run
 `fc-cache -f`. It stays outside the store and survives rebuilds.
 
-The repo's own wallpaper is vector source,
-`dotfiles/wallpapers/frutiger-zen.svg`, symlinked to
-`~/.local/share/wallpapers/`. `wallpaper <image>` copies raster images into
-`~/Pictures/wallpapers` and renders SVGs to 4K PNG there, applies the result
-through the `awww` daemon (the nixpkgs 26.05 name for swww), and records it in
-`~/.config/awww/current`:
+The theme wallpaper is a raster PNG generated at build time by
+`pkgs/vaporwave-wallpaper.nix` (ImageMagick, 3840x2400) and symlinked to
+`~/.local/share/wallpapers/vaporwave-boot.png`. `wallpaper <image>` copies
+raster images into `~/Pictures/wallpapers`, applies the result through the
+`awww` daemon (the nixpkgs 26.05 name for swww), and records it in
+`~/.config/awww/current`. `wallpaper --default` installs the shipped theme
+image:
 
 ```sh
-wallpaper ~/.local/share/wallpapers/frutiger-zen.svg
+wallpaper --default
 wallpaper ~/Downloads/foo.jpg
 wallpaper --list
 wallpaper --random

@@ -1,18 +1,24 @@
-# The desktop wallpaper: a purple/orange vaporwave sunset.
+# The desktop wallpaper: a dark purple/orange vaporwave scene.
 #
 # Generated at build time rather than committed as an SVG or a PNG. That keeps
 # the repo text-only and keeps the art on the same palette as the rest of the
 # theme: change a hex value here and the wallpaper moves with it.
 #
-# The palette is documented once in dotfiles/hypr/hyprland.conf:
-#   base #07030d  surface #140a1e  raised #241236
+# The composition is deliberately dark and low-contrast. It is meant to read
+# like a boot screen rather than a poster: near-black aubergine sky, a soft
+# violet bloom, an orange horizon glow low in the frame, and a grid that is
+# only suggested. The bar, wofi and window borders sit on top of this image,
+# so anything brighter turns into visual noise.
+#
+# Palette (also in dotfiles/hypr/hyprland.conf):
+#   base #05020a  surface #140a1e  raised #241236
 #   text #f6ecf8  muted #a78bb8
 #   violet #b967ff  magenta #ff4fa3  orange #ff7a2d  amber #ffd27a
 { stdenvNoCC, imagemagick }:
 
 stdenvNoCC.mkDerivation {
-  pname = "vaporwave-sunset";
-  version = "1";
+  pname = "vaporwave-boot";
+  version = "3";
 
   nativeBuildInputs = [ imagemagick ];
   dontUnpack = true;
@@ -26,78 +32,113 @@ stdenvNoCC.mkDerivation {
 
     W=3840
     H=2400
-    HOR=1480
+    HY=1780
     CX=$((W / 2))
 
-    # Sky. Near-black aubergine at the top, magenta-violet at the horizon, so
-    # the upper third stays dark enough for the bar and window text to sit on.
-    "$IM" -size "''${W}x$H" gradient:'#07030d-#4b1150' "$work/sky.png"
+    # Sky. One vertical ramp with an orange band at the horizon, built from
+    # adjacent gradient segments and blurred vertically. Stacked translucent
+    # layers would leave visible seams where their bounding boxes end; a
+    # blurred single column cannot.
+    seg=0
+    add_segment() {
+      "$IM" -size "1x$2" gradient:"$1" "$work/seg$seg.png"
+      seg=$((seg + 1))
+    }
+    add_segment '#040208-#080410' 700
+    add_segment '#080410-#14081d' 500
+    add_segment '#14081d-#24102e' 300
+    add_segment '#24102e-#4a1733' 200
+    add_segment '#4a1733-#7a2b32' 60
+    add_segment '#7a2b32-#2e1024' 40
+    add_segment '#2e1024-#15081a' 200
+    add_segment '#15081a-#040208' 400
+    "$IM" $(for i in $(seq 0 $((seg - 1))); do printf '%s ' "$work/seg$i.png"; done) \
+      -append -blur 0x8 -filter Gaussian -resize "''${W}x$H!" "$work/sky.png"
+
+    # Light. Blooms are evaluated at low resolution with -fx (smooth fields
+    # need no detail) and scaled up, rather than drawn as small radial-gradient
+    # layers: ImageMagick's radial-gradient does not reach zero alpha at the
+    # image edge, so a composited layer leaves a visible straight seam where
+    # its bounding box ends. These full-canvas fields fade to zero well inside
+    # the frame.
+    "$IM" -size 480x300 xc:'#5b2a8f' -alpha set -channel A \
+      -fx '0.34*max(0,1-sqrt(((i-170)/230)^2+((j-110)/150)^2))^2' \
+      -filter Gaussian -resize "''${W}x$H!" "$work/bloom1.png"
+    "$IM" -size 480x300 xc:'#8a2a6a' -alpha set -channel A \
+      -fx '0.26*max(0,1-sqrt(((i-350)/200)^2+((j-60)/130)^2))^2' \
+      -filter Gaussian -resize "''${W}x$H!" "$work/bloom2.png"
+    "$IM" -size 480x300 xc:'#ff7a2d' -alpha set -channel A \
+      -fx '0.44*max(0,1-sqrt(((i-240)/250)^2+((j-172)/48)^2))^2' \
+      -filter Gaussian -resize "''${W}x$H!" "$work/glow.png"
+    "$IM" "$work/sky.png" "$work/bloom1.png" -compose over -composite \
+      "$work/scene1.png"
+    "$IM" "$work/scene1.png" "$work/bloom2.png" -compose over -composite \
+      "$work/scene2.png"
+    "$IM" "$work/scene2.png" "$work/glow.png" -compose over -composite \
+      "$work/scene.png"
 
     # Stars. Deterministic coordinates: no RANDOM, so the derivation is
-    # reproducible. Two passes give a few brighter points among the dim ones.
+    # reproducible. Sparse and dim; they exist to keep the top of the frame
+    # from being a flat gradient.
     stars=""
-    for i in $(seq 1 170); do
+    for i in $(seq 1 260); do
       x=$(((i * 7919 * 37 + 13) % W))
-      y=$(((i * 104729 * 13 + 97) % 1250))
+      y=$(((i * 104729 * 13 + 97) % 1450))
       stars+="point $x,$y "
     done
-    "$IM" "$work/sky.png" -fill '#d9c2ecb8' -stroke none -draw "$stars" "$work/sky-stars.png"
+    "$IM" "$work/scene.png" -fill '#c8aede70' -stroke none -draw "$stars" "$work/scene-stars.png"
 
     bright=""
-    for i in $(seq 1 26); do
+    for i in $(seq 1 34); do
       x=$(((i * 8191 * 53 + 41) % W))
-      y=$(((i * 65537 * 7 + 19) % 1100))
+      y=$(((i * 65537 * 7 + 19) % 1300))
       bright+="point $x,$y "
     done
-    "$IM" "$work/sky-stars.png" -fill '#fff4d9ee' -stroke none -draw "$bright" "$work/sky2.png"
+    "$IM" "$work/scene-stars.png" -fill '#ffe9c8b0' -stroke none -draw "$bright" "$work/scene-stars2.png"
 
-    # Horizon bloom. An orange ellipse centred just above the horizon, wide
-    # enough to wash the grid lines without turning the sky orange.
-    "$IM" -size "''${W}x1000" radial-gradient:'#ff7a2ecc-#07030d00' "$work/glow.png"
-    "$IM" "$work/sky2.png" "$work/glow.png" -gravity NorthWest \
-      -geometry +0+$((HOR - 500)) -compose over -composite "$work/scene.png"
-
-    # Sun. Warm core to orange rim, with the lower half sliced by widening
-    # gaps: the classic vaporwave disc. The mask is a white circle minus black
-    # stripes, used as the alpha channel.
-    SUN=1060
+    # Sun. Small and low, mostly hidden by haze: a warm disc, not a poster
+    # sun. The lower half is sliced by widening gaps, which reads as
+    # vaporwave without the size or brightness dominating the desktop.
+    SUN=620
     SC=$((SUN / 2))
     stripes=""
-    sy=$((SC + 30))
-    gap=7
+    sy=$((SC + 20))
+    gap=5
     while [ "$sy" -lt "$SUN" ]; do
-      sh=$((8 + (sy - SC) / 22))
+      sh=$((5 + (sy - SC) / 26))
       stripes+="rectangle 0,$sy $SUN,$((sy + sh)) "
       sy=$((sy + sh + gap))
-      gap=$((gap + 3))
+      gap=$((gap + 2))
     done
-    "$IM" -size "''${SUN}x$SUN" radial-gradient:'#fff2ce-#ff5f2e' "$work/sun-core.png"
+    "$IM" -size "''${SUN}x$SUN" radial-gradient:'#ffe2b4-#ff5f2e' "$work/sun-core.png"
     "$IM" -size "''${SUN}x$SUN" xc:black -fill white \
       -stroke none -draw "circle $SC,$SC $SC,2" \
       -fill black -draw "$stripes" "$work/sun-mask.png"
     "$IM" "$work/sun-core.png" "$work/sun-mask.png" -alpha off \
       -compose CopyOpacity -composite "$work/sun.png"
-    "$IM" "$work/scene.png" "$work/sun.png" -gravity NorthWest \
-      -geometry +$((CX - SC))+$((HOR - SUN + 90)) -compose over -composite \
+    # 75% opacity so the sun sits behind the haze instead of on top of it.
+    "$IM" "$work/sun.png" -channel A -evaluate multiply 0.75 +channel "$work/sun-dim.png"
+    "$IM" "$work/scene-stars2.png" "$work/sun-dim.png" -gravity NorthWest \
+      -geometry +$((CX - SC))+$((HY - SUN + 60)) -compose over -composite \
       "$work/scene-sun.png"
 
-    # Floor. Darker plum with an orange wash at the top edge, so the grid sits
-    # on something rather than floating on a flat colour.
-    FH=$((H - HOR))
-    "$IM" -size "''${W}x$FH" gradient:'#31103c-#07030d' "$work/floor.png"
-    "$IM" -size "''${W}x420" gradient:'#ff5f2ed0-#00000000' "$work/floor-glow.png"
+    # Floor. Nearly black plum with a thin orange wash at the top edge, so the
+    # grid has something to stand on without lighting up the bottom third.
+    FH=$((H - HY))
+    "$IM" -size "''${W}x$FH" gradient:'#1c0a28-#040208' "$work/floor.png"
+    "$IM" -size "''${W}x260" gradient:'#ff5f2e80-#00000000' "$work/floor-glow.png"
     "$IM" "$work/floor.png" "$work/floor-glow.png" -gravity NorthWest \
       -geometry +0+0 -compose over -composite "$work/floor2.png"
 
-    # Grid. Vertical lines converge on the vanishing point at (CX, 0) in
-    # floor coordinates; horizontal lines are spaced geometrically so they
-    # bunch toward the horizon like a real perspective plane.
+    # Grid. Vertical lines converge on the vanishing point; horizontal lines
+    # are spaced geometrically. Both are held below 40% alpha, so the grid is
+    # texture rather than a feature.
     vlines=""
-    for i in $(seq -16 16); do
-      bx=$((CX + i * 120))
+    for i in $(seq -9 9); do
+      bx=$((CX + i * 200))
       vlines+="line $CX,0 $bx,$FH "
     done
-    "$IM" "$work/floor2.png" -fill none -stroke '#b967ff99' -strokewidth 2 \
+    "$IM" "$work/floor2.png" -fill none -stroke '#b967ff5c' -strokewidth 2 \
       -draw "$vlines" "$work/floor-v.png"
 
     hlines=""
@@ -109,7 +150,7 @@ stdenvNoCC.mkDerivation {
       step=$((step * 136 / 100))
       [ "$step" -gt 400 ] && step=400
     done
-    "$IM" "$work/floor-v.png" -fill none -stroke '#ff7a2d8c' -strokewidth 2 \
+    "$IM" "$work/floor-v.png" -fill none -stroke '#ff7a2d54' -strokewidth 2 \
       -draw "$hlines" "$work/floor-grid.png"
 
     # Floor + sun. The floor is opaque at its top edge, which is what cuts the
@@ -117,28 +158,28 @@ stdenvNoCC.mkDerivation {
     "$IM" "$work/scene-sun.png" "$work/floor-grid.png" -gravity SouthWest \
       -geometry +0+0 -compose over -composite "$work/scene-floor.png"
 
-    # Horizon line. Thin and bright: the one hard edge in an otherwise soft
-    # image, which is what makes the perspective read.
-    "$IM" "$work/scene-floor.png" -stroke '#ffb066ff' -strokewidth 3 \
-      -draw "line 0,$HOR $W,$HOR" "$work/scene-line.png"
+    # Horizon line. Brighter than the grid but still thin: the one hard edge
+    # in an otherwise soft image, which is what makes the perspective read.
+    "$IM" "$work/scene-floor.png" -stroke '#ffa06090' -strokewidth 2 \
+      -draw "line 0,$HY $W,$HY" "$work/scene-line.png"
 
-    # Vignette. Pulls the corners toward the base colour so the wallpaper does
-    # not fight the bar and window chrome at the screen edges.
-    "$IM" -size "''${W}x$H" radial-gradient:'#00000000-#07030dd0' "$work/vignette.png"
+    # Vignette. Stronger than usual: the corners should fall away to base so
+    # the wallpaper never competes with bar or window chrome at the edges.
+    "$IM" -size "''${W}x$H" radial-gradient:'#00000000-#040208e6' "$work/vignette.png"
     "$IM" "$work/scene-line.png" "$work/vignette.png" -compose over -composite \
-      -depth 8 -strip "$work/vaporwave-sunset.png"
+      -depth 8 -strip "$work/vaporwave-boot.png"
 
     runHook postBuild
   '';
 
   installPhase = ''
     runHook preInstall
-    install -Dm644 "$TMPDIR/wallpaper/vaporwave-sunset.png" "$out"
+    install -Dm644 "$TMPDIR/wallpaper/vaporwave-boot.png" "$out"
     runHook postInstall
   '';
 
   meta = {
-    description = "Purple and orange vaporwave sunset wallpaper (3840x2400)";
+    description = "Dark purple and orange vaporwave wallpaper (3840x2400)";
     platforms = [ "x86_64-linux" ];
   };
 }

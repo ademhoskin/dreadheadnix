@@ -130,8 +130,11 @@ write into the Nix store. Its skills are in `dotfiles/jcode/skills`, symlinked
 to `~/.jcode/skills`; run `jcode` then `/skills` to see them. jcode keeps its
 own login; only Minuet reads the `DEEPSEEK_API_KEY` file.
 
-**Alacritty** is the terminal. `dotfiles/alacritty/alacritty.toml` is symlinked
-and uses the same Frutiger Zen palette as Neovim, tmux and bottom.
+**Kitty** is the terminal that `Super+Return` opens, because it can draw images
+inline (`kitten icat shot.png`) where Alacritty cannot: Alacritty renders text
+only and has no graphics protocol. Both terminals are installed and share the
+same vaporwave palette; `$terminal` in `dotfiles/hypr/hyprland.conf` selects
+the default, and swapping it back to `alacritty` is one line.
 
 ## Desktop bar
 
@@ -143,9 +146,10 @@ on the right. `dotfiles/waybar/config.jsonc` and `style.css` are symlinked to
 starts it.
 
 The bar uses one font, JetBrainsMono Nerd Font, for both text and icons, on a
-floating smoked-aqua glass slab: rounded corners, aqua border and active pill,
-with Hyprland's blur layer rule behind it. The palette is shared with
-alacritty, tmux, bottom and Neovim. Module backends are the ones the machine
+floating slab of smoked aubergine glass: rounded corners, violet border and an
+orange-to-violet active pill, with Hyprland's blur layer rule behind it. The
+palette is shared with kitty, alacritty, tmux, bottom and Neovim. Module
+backends are the ones the machine
 actually runs: `wpctl` for audio (there is no `pactl`), NetworkManager for
 Wi-Fi, `bluetoothctl` for Bluetooth, and sysfs for the battery, backlight and
 CPU package sensor.
@@ -194,15 +198,17 @@ A font nixpkgs does not package (SF Mono, for example) can be dropped into
 `~/.local/share/fonts` and picked up with `fc-cache -f`. It stays outside the
 store and survives rebuilds.
 
-The repo carries one wallpaper as **vector source**, not a bitmap:
-`dotfiles/wallpapers/frutiger-zen.svg`, symlinked to
-`~/.local/share/wallpapers/`. `wallpaper` copies raster images into
-`~/Pictures/wallpapers`; an `.svg` is rendered to a 4K PNG there first, because
-awww cannot display SVG. It applies the result through the `awww` daemon
-(nixpkgs 26.05's name for swww) and remembers it in `~/.config/awww/current`:
+The theme wallpaper is a **raster PNG generated at build time**, not a
+committed image or an SVG: `pkgs/vaporwave-wallpaper.nix` draws a dark
+purple/orange vaporwave scene with ImageMagick and emits a 3840x2400 PNG.
+Home-manager symlinks it to `~/.local/share/wallpapers/vaporwave-boot.png`.
+Because the store path is read-only, `wallpaper` copies it into
+`~/Pictures/wallpapers` before applying it through the `awww` daemon (nixpkgs
+26.05's name for swww), and remembers the result in
+`~/.config/awww/current`:
 
 ```sh
-wallpaper ~/.local/share/wallpapers/frutiger-zen.svg   # render and apply
+wallpaper --default                                    # the shipped theme image
 wallpaper ~/Downloads/foo.jpg                          # install and apply
 wallpaper --list                                       # what is installed
 wallpaper --random                                     # pick one

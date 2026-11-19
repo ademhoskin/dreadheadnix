@@ -10,6 +10,9 @@ let
   dotfiles = ../dotfiles;
   claude = ../claude;
   jcode = pkgs.callPackage ../pkgs/jcode.nix { };
+  # Raster wallpaper, generated at build time (see the file header for why it
+  # is not a committed image or an SVG).
+  themeWallpaper = pkgs.callPackage ../pkgs/vaporwave-wallpaper.nix { };
 in {
   home.stateVersion = "26.05";
 
@@ -244,10 +247,10 @@ in {
     # bottom (btm) themes. btm reads ~/.config/bottom/bottom.toml.
     ".config/bottom/bottom.toml".source = "${dotfiles}/bottom/bottom.toml";
 
-    # The repo's own wallpaper, as vector source. `wallpaper` renders SVG to a
-    # 4K PNG in ~/Pictures/wallpapers, so the repo stays text-only and the
-    # rendered file lives outside the store.
-    ".local/share/wallpapers/frutiger-zen.svg".source = "${dotfiles}/wallpapers/frutiger-zen.svg";
+    # The theme wallpaper, as a generated raster PNG. `wallpaper --default`
+    # copies it into ~/Pictures/wallpapers and applies it, so the store path
+    # stays read-only and the file that awww reads is a normal writable image.
+    ".local/share/wallpapers/vaporwave-boot.png".source = themeWallpaper;
 
     # Wallpapers are deliberately NOT here. They live in ~/Pictures/wallpapers
     # and are applied by the `wallpaper` helper, so swapping one is a command

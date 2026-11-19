@@ -7,13 +7,17 @@
 set -euo pipefail
 
 wallpaper_dir=${WALLPAPER_DIR:-"$HOME/Pictures/wallpapers"}
+# Raster wallpapers shipped by home-manager. The theme image is generated at
+# build time by pkgs/vaporwave-wallpaper.nix into this read-only store path.
+seed_dir="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers"
+seed_image="$seed_dir/vaporwave-boot.png"
 state_file="${XDG_CONFIG_HOME:-$HOME/.config}/awww/current"
 
 usage() {
   cat <<'EOF'
 usage:
   wallpaper <image>     copy <image> into ~/Pictures/wallpapers and apply it
-                        (an .svg is rendered to a 4K PNG instead of copied)
+  wallpaper --default   apply the shipped vaporwave wallpaper
   wallpaper --list      list installed wallpapers
   wallpaper --random    apply a random installed wallpaper
   wallpaper --restore   reapply the last wallpaper (run at login)
@@ -57,6 +61,21 @@ apply() {
   printf '%s\n' "$image" >"$state_file"
 }
 
+# Install a raster image into the wallpaper directory and apply it. The store
+# copy is read-only and may be a symlink, so install(1) copies rather than
+# moves.
+install_and_apply() {
+  local source=$1
+  local image
+
+  mkdir -p "$wallpaper_dir"
+  image="$wallpaper_dir/$(basename -- "$source")"
+  if [[ ! -e $image ]] || ! cmp -s -- "$source" "$image"; then
+    install -m644 -- "$source" "$image"
+  fi
+  apply "$image"
+}
+
 case ${1:-} in
   -h | --help | "")
     usage
@@ -65,6 +84,13 @@ case ${1:-} in
     images | while IFS= read -r -d '' image; do
       basename -- "$image"
     done | sort
+    ;;
+  --default)
+    if [[ ! -f $seed_image ]]; then
+      echo "wallpaper: shipped wallpaper missing: $seed_image" >&2
+      exit 1
+    fi
+    install_and_apply "$seed_image"
     ;;
   --random)
     mapfile -d '' wallpapers < <(images)
@@ -90,6 +116,12 @@ case ${1:-} in
         exit 0
       done < <(images)
     fi
+
+    # Fresh account with nothing installed: use the shipped theme wallpaper.
+    if [[ -f $seed_image ]]; then
+      install_and_apply "$seed_image"
+      exit 0
+    fi
     # Nothing to restore is not an error: a fresh account has no wallpapers.
     ;;
   *)
@@ -97,24 +129,6 @@ case ${1:-} in
       echo "wallpaper: not a file: $1" >&2
       exit 1
     fi
-
-    mkdir -p "$wallpaper_dir"
-    case ${1,,} in
-      *.svg)
-        # awww cannot display SVG; render it at the panel's native resolution
-        # so the result is crisp without a second scaling step. The source
-        # stays where it is (usually a read-only store path).
-        image="$wallpaper_dir/$(basename -- "${1%.*}").png"
-        rsvg-convert -w 3840 -h 2400 -o "$image" "$1"
-        ;;
-      *)
-        image="$wallpaper_dir/$(basename -- "$1")"
-        if [[ ! -e $image ]] || ! cmp -s -- "$1" "$image"; then
-          install -m644 -- "$1" "$image"
-        fi
-        ;;
-    esac
-
-    apply "$image"
+    install_and_apply "$1"
     ;;
 esac
