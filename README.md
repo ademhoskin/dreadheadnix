@@ -173,10 +173,10 @@ never echoed or kept in wofi's history. `dotfiles/wofi/style.css` gives wofi
 the same font and palette as the bar, so the launcher and these menus do not
 fall back to the stock GTK theme.
 
-Keybinds: `Super+B` reloads a running waybar after a rebuild (the running
-process keeps the old store paths open, so the new files only take effect on
-reload), and `Super+Shift+P` opens the power menu. To try config changes
-without switching:
+Keybinds: `Super+W` opens Chrome, `Super+B` reloads a running waybar after a
+rebuild (the running process keeps the old store paths open, so the new files
+only take effect on reload), and `Super+Shift+P` opens the power menu. To try
+config changes without switching:
 
 ```sh
 waybar -c dotfiles/waybar/config.jsonc -s dotfiles/waybar/style.css
