@@ -75,6 +75,11 @@ in
     networkmanager.wifi.backend = "iwd";
   };
 
+  # --- Time ---
+  # New York wall clock. NixOS keeps the hardware clock in UTC and applies the
+  # offset here, so the RTC is unaffected by travel or DST.
+  time.timeZone = "America/New_York";
+
   # --- User ---
   programs.zsh.enable = true;
   environment.shells = with pkgs; [ bash zsh ];
