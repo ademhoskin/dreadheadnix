@@ -278,29 +278,17 @@ nix-locate --top-level bin/basedpyright-langserver   # or check the package
 
 | Tool | Use | Wired in |
 | --- | --- | --- |
-| **claude-code** | Claude Code | `~/.claude/CLAUDE.md` + `settings.json` from `claude/` |
 | **Minuet** | Inline AI completion in Neovim | `dotfiles/nvim/lua/plugins/minuet.lua` |
 | **jcode** | Coding agent harness | `pkgs/jcode.nix`; skills from `dotfiles/jcode/skills` |
 
 The credential is **not** in the repo. It is read at shell start from
-`~/.config/claude/env`, which is outside the tree. The same DeepSeek key feeds
-Claude Code's Anthropic-compatible endpoint and Minuet's native endpoint, so
-the shell derives `DEEPSEEK_API_KEY` from `ANTHROPIC_AUTH_TOKEN` when it is not
-already set. If the keys ever diverge, put `DEEPSEEK_API_KEY=...` in the same
-file.
+`~/.config/deepseek/env`, which is outside the tree. The variable Minuet reads
+is `DEEPSEEK_API_KEY`:
 
 ```sh
-install -Dm600 /dev/null ~/.config/claude/env
-printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
+install -Dm600 /dev/null ~/.config/deepseek/env
+printf 'export DEEPSEEK_API_KEY=%s\n' '<key>' > ~/.config/deepseek/env
 ```
-
-The variable is `ANTHROPIC_AUTH_TOKEN`, not `ANTHROPIC_API_KEY` — DeepSeek's
-endpoint takes the former, and getting it wrong produces an auth failure that
-looks like a bad key.
-
-`ANTHROPIC_BASE_URL` and the model names are in `home.sessionVariables`. The
-models carry a `[1m]` suffix for the 1M-context variant; dropping it silently
-selects the smaller model.
 
 ### jcode
 
@@ -315,10 +303,9 @@ as `/<name>`. `reverse-engineer-anything` comes from the MIT-licensed
 `rea-agents@6.8.0` package; it supplies instructions only, so install the REA
 MCP server separately on machines that need it.
 
-jcode reads the same DeepSeek key as Claude Code and Minuet. In a shell that
-sourced `~/.config/claude/env`, `jcode auth status` should report `deepseek`
-available. If it does not, run `jcode login` (or accept jcode's consent-gated
-import of the pi login).
+jcode keeps its own login rather than reading `DEEPSEEK_API_KEY`. `jcode auth
+status` should report `deepseek` available; if it does not, run `jcode login`
+(or accept jcode's consent-gated import of the pi login).
 
 ## Adding or removing a tool
 

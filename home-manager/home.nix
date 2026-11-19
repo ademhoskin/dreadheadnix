@@ -166,22 +166,13 @@ in {
       export CC=clang
       export CXX=clang++
 
-      # Claude Code credential. It cannot live in home.sessionVariables (those
-      # are baked into the world-readable store at build time) and this repo is
-      # public, so it is read from an untracked file at shell start instead.
-      # After install:
-      #   install -Dm600 /dev/null ~/.config/claude/env
-      #   printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
-      #
-      # Minuet talks to DeepSeek's native API and reads DEEPSEEK_API_KEY. The
-      # same DeepSeek key serves both endpoints, so derive it from the token
-      # rather than making you maintain a second secret file.
-      if [[ -r ~/.config/claude/env ]]; then
-        source ~/.config/claude/env
-        if [[ -z ''${DEEPSEEK_API_KEY:-} && -n ''${ANTHROPIC_AUTH_TOKEN:-} ]]; then
-          export DEEPSEEK_API_KEY="$ANTHROPIC_AUTH_TOKEN"
-        fi
-      fi
+      # DeepSeek key for Minuet (native FIM endpoint). It cannot live in
+      # home.sessionVariables (those are baked into the world-readable store at
+      # build time) and this repo is public, so it is read from an untracked
+      # file at shell start instead. After install:
+      #   install -Dm600 /dev/null ~/.config/deepseek/env
+      #   printf 'export DEEPSEEK_API_KEY=%s\n' '<key>' > ~/.config/deepseek/env
+      [[ ! -r ~/.config/deepseek/env ]] || source ~/.config/deepseek/env
     '';
   };
 
@@ -219,23 +210,13 @@ in {
     # palette instead of using Monokai Extended.
     BAT_THEME = "Visual Studio Dark+";
 
-    # Claude Code routed at DeepSeek's Anthropic-compatible endpoint. Keep the
-    # [1m] suffix: it selects the 1M-token-context variant, and dropping it
-    # silently falls back to the smaller model.
-    ANTHROPIC_BASE_URL = "https://api.deepseek.com/anthropic";
-    ANTHROPIC_DEFAULT_OPUS_MODEL = "deepseek-flash[1m]";
-    ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek-flash[1m]";
-    ANTHROPIC_DEFAULT_HAIKU_MODEL = "deepseek-flash[1m]";
-    CLAUDE_CODE_SUBAGENT_MODEL = "deepseek-flash[1m]";
-    CLAUDE_CODE_EFFORT_LEVEL = "ultracode";
-
     # QTWEBENGINE_CHROMIUM_FLAGS is set in dotfiles/hypr/hyprland.conf instead.
     # home.sessionVariables only reaches shells and systemd user units, so a
     # qutebrowser launched from a keybind would not see it there.
 
-    # ANTHROPIC_AUTH_TOKEN is deliberately absent: home.sessionVariables are
+    # DEEPSEEK_API_KEY is deliberately absent: home.sessionVariables are
     # evaluated at build time, so anything here lands in the world-readable
-    # store. The shell exports it from ~/.config/claude/env instead — see the
+    # store. The shell sources it from ~/.config/deepseek/env instead — see the
     # sourcing block in zsh.initContent above.
   };
 
@@ -275,15 +256,11 @@ in {
     # rather than a rebuild — and the repo does not carry a multi-megabyte
     # binary that has to be committed again for every change.
 
-    # Claude Code user config. These two files are symlinked individually, NOT
-    # the directory: ~/.claude stays a real writable path because Claude Code
-    # writes history, sessions, caches and file-history into it.
-    #
-    # To add subagents or slash commands, drop them in claude/agents/ or
-    # claude/commands/ here and add a matching entry — they are picked up by
-    # filename.
+    # Global agent rules. Kept at ~/.claude/CLAUDE.md because agent harnesses
+    # look there; ~/.claude itself stays a real writable path for their session
+    # state. Claude Code is not installed — these rules are for jcode-compatible
+    # harnesses that read CLAUDE.md.
     ".claude/CLAUDE.md".source = "${claude}/CLAUDE.md";
-    ".claude/settings.json".source = "${claude}/settings.json";
 
     # jcode skills. ~/.jcode stays a real writable directory for auth, sessions
     # and caches; only the skills subtree is a read-only store symlink. Edit a
@@ -331,9 +308,6 @@ in {
     glow
     bottom
 
-    # Claude Code, from nixpkgs rather than npm. Unfree — it ships a prebuilt
-    # binary — so it rides on nixpkgs.config.allowUnfree in the system config.
-    claude-code
     # jcode: pinned upstream release binary, patched for NixOS and wrapped with
     # --no-update so its self-updater cannot write into the store. See
     # pkgs/jcode.nix.

@@ -213,55 +213,48 @@ commit.
 - **On-screen keyboard**: `Super+Escape` toggles `wvkbd`. It is not automatic — that needs `zwp_input_method_v2`, which Hyprland does not implement.
 - Disabling the physical keyboard when the lid is folded back is not configured. That needs udev/libinput plumbing on the hinge sensor.
 
-## Claude Code
+## Agent rules
 
-Installed from nixpkgs as `claude-code` — not via npm — and preconfigured for DeepSeek's Anthropic-compatible endpoint. The only thing you supply after install is the token.
+Claude Code is **not** installed; jcode is the agent harness. The global rules
+file is still useful to harnesses that read `CLAUDE.md`, so `claude/CLAUDE.md`
+is symlinked to `~/.claude/CLAUDE.md`. It covers code style, commenting,
+doc-comment conventions and commit format for every project, not just this one.
 
-User config lives in `claude/` and is symlinked into `~/.claude/`:
-
-| Path | Purpose |
-| --- | --- |
-| `claude/CLAUDE.md` | Global rules: code style, commenting, doc-comment conventions, commit format. Applies to every project, not just this repo. |
-| `claude/settings.json` | Claude Code settings |
-
-`~/.claude` itself is **not** symlinked — it stays a real writable directory, because Claude Code writes history, sessions and caches into it.
-
-To add subagents or slash commands, drop `.md` files into `claude/agents/` or `claude/commands/` and add a matching `home.file` entry; they are picked up by filename.
+`~/.claude` itself is **not** symlinked, so harness session state stays
+writable.
 
 ## Secrets
 
 This repo is **public**. Nothing secret goes in it.
 
 - The account password is hashed at install time by `install.sh` and written to `/var/lib/nixos-secrets/passwd` on the target. `nixos/configuration.nix` points at it via `hashedPasswordFile`.
-- The Claude token is read at shell start from `~/.config/claude/env`, which the repo does not track. Create it once:
+- The DeepSeek key is read at shell start from `~/.config/deepseek/env`, which
+  the repo does not track. Minuet and jcode both use it. Create it once:
 
   ```sh
-  install -Dm600 /dev/null ~/.config/claude/env
-  printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
+  install -Dm600 /dev/null ~/.config/deepseek/env
+  printf 'export DEEPSEEK_API_KEY=%s\n' '<key>' > ~/.config/deepseek/env
   ```
 
-  Note the variable name: **`ANTHROPIC_AUTH_TOKEN`**, not `ANTHROPIC_API_KEY`. DeepSeek's endpoint takes the former, and setting the wrong one produces an auth failure that looks like a bad key.
-
-  The same key is DeepSeek's native API (Minuet). The shell derives
-  `DEEPSEEK_API_KEY` from it when it is not already set, so one file covers
-  both. If the keys ever diverge, add `DEEPSEEK_API_KEY=...` to the same file.
-
-  It cannot go in `home.sessionVariables`: those are evaluated at build time and land in the world-readable Nix store.
+  The variable name is **`DEEPSEEK_API_KEY`**, which is what
+  `dotfiles/nvim/lua/plugins/minuet.lua` reads. It cannot go in
+  `home.sessionVariables`: those are evaluated at build time and land in the
+  world-readable Nix store.
 
 ## After install
 
-### 1. Required: add the Claude token
+### 1. Required: add the DeepSeek key
 
-Claude Code is installed and pointed at DeepSeek, but has no credential — it lives outside the repo because this repo is public. The same key feeds Minuet, so this is the only secret setup.
+Minuet needs a DeepSeek key and the repo is public, so it lives outside the
+tree. This is the only secret setup.
 
 ```sh
-install -Dm600 /dev/null ~/.config/claude/env
-printf 'export ANTHROPIC_AUTH_TOKEN=%s\n' '<token>' > ~/.config/claude/env
+install -Dm600 /dev/null ~/.config/deepseek/env
+printf 'export DEEPSEEK_API_KEY=%s\n' '<key>' > ~/.config/deepseek/env
 ```
 
-Open a new shell and `claude` should start, Minuet should have
-`DEEPSEEK_API_KEY`, and `jcode auth status` should report `deepseek` available.
-See [Claude Code](#claude-code) below.
+Open a new shell and Minuet should have `DEEPSEEK_API_KEY`. jcode keeps its own
+login; check it with `jcode auth status`.
 
 ### 2. Rebuild from what was just installed
 
