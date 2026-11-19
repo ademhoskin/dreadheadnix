@@ -13,6 +13,7 @@ usage() {
   cat <<'EOF'
 usage:
   wallpaper <image>     copy <image> into ~/Pictures/wallpapers and apply it
+                        (an .svg is rendered to a 4K PNG instead of copied)
   wallpaper --list      list installed wallpapers
   wallpaper --random    apply a random installed wallpaper
   wallpaper --restore   reapply the last wallpaper (run at login)
@@ -98,10 +99,21 @@ case ${1:-} in
     fi
 
     mkdir -p "$wallpaper_dir"
-    image="$wallpaper_dir/$(basename -- "$1")"
-    if [[ ! -e $image ]] || ! cmp -s -- "$1" "$image"; then
-      install -m644 -- "$1" "$image"
-    fi
+    case ${1,,} in
+      *.svg)
+        # awww cannot display SVG; render it at the panel's native resolution
+        # so the result is crisp without a second scaling step. The source
+        # stays where it is (usually a read-only store path).
+        image="$wallpaper_dir/$(basename -- "${1%.*}").png"
+        rsvg-convert -w 3840 -h 2400 -o "$image" "$1"
+        ;;
+      *)
+        image="$wallpaper_dir/$(basename -- "$1")"
+        if [[ ! -e $image ]] || ! cmp -s -- "$1" "$image"; then
+          install -m644 -- "$1" "$image"
+        fi
+        ;;
+    esac
 
     apply "$image"
     ;;

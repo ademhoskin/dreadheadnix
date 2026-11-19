@@ -34,9 +34,9 @@ in {
       delta = {
         navigate = true;
         line-numbers = true;
-        # Bat ships this theme; it keeps `git diff` on the same palette as the
+        # Bat ships this theme; it keeps `git diff` in the same family as the
         # editor and terminal instead of delta's own default.
-        syntax-theme = "Visual Studio Dark+";
+        syntax-theme = "Catppuccin Mocha";
       };
     };
   };
@@ -50,9 +50,9 @@ in {
     syntaxHighlighting = {
       enable = true;
       # The upstream default for comments is black, which is invisible on
-      # alacritty's #1e1e1e. Use VS Code Dark+'s comment green instead, so
-      # commented-out commands stay legible without competing with the prompt.
-      styles.comment = "fg=#6a9955";
+      # alacritty's #06171c. Leaf green keeps commented-out commands legible
+      # without competing with the aqua prompt.
+      styles.comment = "fg=#a9e5a0";
     };
 
     history = {
@@ -95,18 +95,6 @@ in {
       # powerlevel10k prompt + the saved config
       source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-      # VS Code Dark+ accents, on the #1e1e1e background set in alacritty and
-      # tmux. #3794ff and #569cd6 both clear 5:1 there; #007acc itself does
-      # not (3.7:1), so it stays a UI accent rather than prompt text.
-      POWERLEVEL9K_PROMPT_CHAR_OK_VIINS_FOREGROUND='#3794ff'
-      POWERLEVEL9K_PROMPT_CHAR_OK_VICMD_FOREGROUND='#3794ff'
-      POWERLEVEL9K_PROMPT_CHAR_OK_VIVIS_FOREGROUND='#3794ff'
-      POWERLEVEL9K_DIR_FOREGROUND='#3794ff'
-      POWERLEVEL9K_VCS_FOREGROUND='#569cd6'
-      POWERLEVEL9K_TIME_FOREGROUND='#9d9d9d'
-      POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND='#569cd6'
-      POWERLEVEL9K_VIRTUALENV_FOREGROUND='#4ec9b0'
 
       # fzf-tab (tab completion with previews). The package installs under
       # share/fzf-tab, not share/zsh-fzf-tab — and because this is a plain
@@ -206,9 +194,9 @@ in {
   home.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
-    # bat ships the VS Code Dark+ theme, so `cat`/`catp` match the terminal
-    # palette instead of using Monokai Extended.
-    BAT_THEME = "Visual Studio Dark+";
+    # bat ships the Catppuccin themes, so `cat`/`catp` stay in the same family
+    # as the terminal and Neovim instead of using Monokai Extended.
+    BAT_THEME = "Catppuccin Mocha";
 
     # QTWEBENGINE_CHROMIUM_FLAGS is set in dotfiles/hypr/hyprland.conf instead.
     # home.sessionVariables only reaches shells and systemd user units, so a
@@ -250,6 +238,14 @@ in {
     # wofi is the launcher, the clipboard picker and every sysmenu menu; one
     # stylesheet keeps all three on the bar's palette.
     ".config/wofi/style.css".source = "${dotfiles}/wofi/style.css";
+
+    # bottom (btm) themes. btm reads ~/.config/bottom/bottom.toml.
+    ".config/bottom/bottom.toml".source = "${dotfiles}/bottom/bottom.toml";
+
+    # The repo's own wallpaper, as vector source. `wallpaper` renders SVG to a
+    # 4K PNG in ~/Pictures/wallpapers, so the repo stays text-only and the
+    # rendered file lives outside the store.
+    ".local/share/wallpapers/frutiger-zen.svg".source = "${dotfiles}/wallpapers/frutiger-zen.svg";
 
     # Wallpapers are deliberately NOT here. They live in ~/Pictures/wallpapers
     # and are applied by the `wallpaper` helper, so swapping one is a command

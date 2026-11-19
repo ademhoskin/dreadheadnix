@@ -2,69 +2,90 @@
  * picker and every sysmenu menu. Symlinked to ~/.config/wofi/style.css by
  * home-manager/home.nix.
  *
- * Same VS Code Dark+ palette and JetBrainsMono Nerd Font as the bar and the
- * terminal, so a menu opened from waybar does not flash a stock GTK theme.
+ * Frutiger Zen palette, same values as dotfiles/hypr/hyprland.conf and the
+ * bar. The window background is deliberately translucent: the matching
+ * `layerrule = blur on` / `ignore_alpha` entries in hyprland.conf blur the
+ * wallpaper through it, so the panel reads as frosted aqua glass. The body
+ * alpha has to stay above the `ignorealpha` threshold (0.2) for the blur to
+ * apply; the fully transparent corners fall below it and stay cut out.
+ * Raising the background alpha without raising the threshold (or vice versa)
+ * makes the corners turn opaque and square.
+ *
+ * Colours: base #06171c, surface #0c2830, raised #123741, text #e6f6f3,
+ * muted #89aaa8, aqua #7fe3d4, sky #6cc7f0.
  */
 
 window {
   margin: 0;
   padding: 0;
-  border: 2px solid #3794ff;
-  border-radius: 8px;
-  background-color: #1e1e1e;
-  color: #d4d4d4;
+  /* 2px aqua keeps the glass edge visible against both bright and dark
+   * wallpapers; a 1px border disappears at rounding 14. */
+  border: 2px solid #7fe3d4;
+  border-radius: 14px;
+  /* 0.86 keeps the body well above the 0.2 ignorealpha threshold in
+   * hyprland.conf, so the glass blurs while the transparent corners are
+   * skipped. */
+  background-color: rgba(6, 23, 28, 0.86);
+  color: #e6f6f3;
   font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
   font-size: 13px;
 }
 
 #input {
-  margin: 8px;
-  padding: 6px 10px;
-  border: 1px solid #3c3c3c;
-  border-radius: 6px;
-  background-color: #252526;
-  color: #d4d4d4;
-  caret-color: #3794ff;
+  margin: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(108, 199, 240, 0.55);
+  border-radius: 10px;
+  background-color: rgba(12, 40, 48, 0.85);
+  color: #e6f6f3;
+  caret-color: #7fe3d4;
 }
 
+/* Sky for the resting edge, aqua once the field owns focus, so the two
+ * palette accents track the window border gradient. */
 #input:focus {
-  border-color: #3794ff;
+  border-color: #7fe3d4;
 }
 
 #inner-box {
-  margin: 0 8px 8px 8px;
-  background-color: #1e1e1e;
+  margin: 0 10px 10px 10px;
+  /* transparent, not base: a solid child would cover the blurred glass and
+   * undo the layerrule. */
+  background-color: transparent;
 }
 
 #outer-box {
   margin: 0;
-  background-color: #1e1e1e;
+  padding: 0;
+  background-color: transparent;
 }
 
 #scroll {
   margin: 0;
-  background-color: #1e1e1e;
+  background-color: transparent;
 }
 
 #entry {
-  padding: 6px 10px;
-  border-radius: 6px;
-  background-color: #1e1e1e;
-  color: #d4d4d4;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #e6f6f3;
 }
 
+/* An aqua wash rather than a solid fill: the wallpaper still shows through
+ * the highlight, which is what sells the frosted panel. */
 #entry:selected {
-  background-color: #264f78;
-  color: #ffffff;
+  background-color: rgba(127, 227, 212, 0.22);
+  color: #e6f6f3;
 }
 
 #text {
   margin: 0;
-  color: #d4d4d4;
+  color: #e6f6f3;
 }
 
 #text:selected {
-  color: #ffffff;
+  color: #e6f6f3;
 }
 
 #img {

@@ -103,7 +103,7 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
 | `scripts/sysmenu.sh` | Installed as `sysmenu`: wofi menus for power, Wi-Fi and Bluetooth |
-| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, nvim, p10k, Claude config, jcode skills |
+| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, bottom, nvim, p10k, wallpaper art, agent rules, jcode skills |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Editor and terminal
@@ -127,11 +127,11 @@ binding.
 **jcode** is the coding-agent harness, packaged from the upstream v1.0.0 Linux
 release in `pkgs/jcode.nix` and wrapped with `--no-update` so it cannot try to
 write into the Nix store. Its skills are in `dotfiles/jcode/skills`, symlinked
-to `~/.jcode/skills`; run `jcode` then `/skills` to see them. jcode uses the
-same DeepSeek key as Claude Code and Minuet, so no second secret is needed.
+to `~/.jcode/skills`; run `jcode` then `/skills` to see them. jcode keeps its
+own login; only Minuet reads the `DEEPSEEK_API_KEY` file.
 
 **Alacritty** is the terminal. `dotfiles/alacritty/alacritty.toml` is symlinked
-and uses the same VS Code Dark+ palette as Neovim and tmux.
+and uses the same Frutiger Zen palette as Neovim, tmux and bottom.
 
 ## Desktop bar
 
@@ -142,11 +142,13 @@ on the right. `dotfiles/waybar/config.jsonc` and `style.css` are symlinked to
 `~/.config/waybar/`, and `exec-once = waybar` in `dotfiles/hypr/hyprland.conf`
 starts it.
 
-The bar uses one font, JetBrainsMono Nerd Font, for both text and icons, and
-the VS Code Dark+ palette from alacritty and Neovim. Module backends are the
-ones the machine actually runs: `wpctl` for audio (there is no `pactl`),
-NetworkManager for Wi-Fi, `bluetoothctl` for Bluetooth, and sysfs for the
-battery, backlight and CPU package sensor.
+The bar uses one font, JetBrainsMono Nerd Font, for both text and icons, on a
+floating smoked-aqua glass slab: rounded corners, aqua border and active pill,
+with Hyprland's blur layer rule behind it. The palette is shared with
+alacritty, tmux, bottom and Neovim. Module backends are the ones the machine
+actually runs: `wpctl` for audio (there is no `pactl`), NetworkManager for
+Wi-Fi, `bluetoothctl` for Bluetooth, and sysfs for the battery, backlight and
+CPU package sensor.
 
 Clicks and scrolls:
 
@@ -192,15 +194,19 @@ A font nixpkgs does not package (SF Mono, for example) can be dropped into
 `~/.local/share/fonts` and picked up with `fc-cache -f`. It stays outside the
 store and survives rebuilds.
 
-The repo does **not** carry a wallpaper. `wallpaper` copies the image into
-`~/Pictures/wallpapers`, applies it through the `awww` daemon (nixpkgs 26.05's
-name for swww), and remembers it in `~/.config/awww/current`:
+The repo carries one wallpaper as **vector source**, not a bitmap:
+`dotfiles/wallpapers/frutiger-zen.svg`, symlinked to
+`~/.local/share/wallpapers/`. `wallpaper` copies raster images into
+`~/Pictures/wallpapers`; an `.svg` is rendered to a 4K PNG there first, because
+awww cannot display SVG. It applies the result through the `awww` daemon
+(nixpkgs 26.05's name for swww) and remembers it in `~/.config/awww/current`:
 
 ```sh
-wallpaper ~/Downloads/foo.jpg   # install and apply
-wallpaper --list                # what is installed
-wallpaper --random              # pick one
-wallpaper --restore             # what Hyprland runs at login
+wallpaper ~/.local/share/wallpapers/frutiger-zen.svg   # render and apply
+wallpaper ~/Downloads/foo.jpg                          # install and apply
+wallpaper --list                                       # what is installed
+wallpaper --random                                     # pick one
+wallpaper --restore                                    # what Hyprland runs at login
 ```
 
 The binaries are `awww`/`awww-daemon`; the old `swww` command name does not

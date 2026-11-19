@@ -1,0 +1,84 @@
+# Frutiger Zen theme for bottom. Keep in sync with dotfiles/alacritty and
+# dotfiles/tmux. Only colours are set here: layout and key handling stay at
+# bottom's defaults so this file cannot change how the tool behaves.
+#
+# bottom accepts #rrggbb, so these are the literal palette values rather than
+# ANSI slot numbers. That keeps the graphs matching the terminal even if the
+# ANSI palette is remapped elsewhere.
+#
+# Palette:
+#   base    #06171c   surface #0c2830   raised #123741
+#   text    #e6f6f3   muted   #89aaa8
+#   aqua    #7fe3d4   sky     #6cc7f0   leaf   #a9e5a0
+#   sun     #f0e2a6   rose    #ff9aa8
+
+[styles]
+
+# CPU. Aqua is the primary readout; sky marks the average so the two are
+# distinguishable at a glance. Core colours cycle through the palette.
+[styles.cpu]
+all_entry_colour = "#7fe3d4"
+avg_entry_colour = "#6cc7f0"
+cpu_core_colours = [
+  "#7fe3d4",
+  "#6cc7f0",
+  "#a9e5a0",
+  "#f0e2a6",
+  "#89aaa8",
+  "#ff9aa8",
+  "#7fe3d4",
+  "#6cc7f0",
+]
+
+[styles.temp_graph]
+temp_graph_colour_styles = [
+  "#7fe3d4",
+  "#6cc7f0",
+  "#a9e5a0",
+  "#f0e2a6",
+  "#ff9aa8",
+  "#89aaa8",
+]
+
+# Memory. Each category gets a distinct hue so stacked areas stay readable.
+[styles.memory]
+ram_colour = "#7fe3d4"
+cache_colour = "#a9e5a0"
+swap_colour = "#f0e2a6"
+arc_colour = "#6cc7f0"
+gpu_colours = ["#6cc7f0", "#7fe3d4", "#a9e5a0", "#f0e2a6"]
+
+# Network. Aqua for receive, sun for transmit; totals use the darker sky/leaf
+# so they sit behind the live lines.
+[styles.network]
+rx_colour = "#7fe3d4"
+tx_colour = "#f0e2a6"
+rx_total_colour = "#6cc7f0"
+tx_total_colour = "#a9e5a0"
+
+# Battery. Leaf is healthy, sun is low, rose is critical.
+[styles.battery]
+high_battery_colour = "#a9e5a0"
+medium_battery_colour = "#f0e2a6"
+low_battery_colour = "#ff9aa8"
+
+# Tables and graphs share the muted surface scheme: aqua headers, sky graph
+# lines, muted legends.
+[styles.tables]
+headers = { colour = "#7fe3d4", bold = true }
+
+[styles.graphs]
+graph_colour = "#6cc7f0"
+legend_text = { colour = "#89aaa8" }
+
+# Widget chrome. Borders sit on the raised surface, the selected widget and
+# its title use aqua, and body text uses the palette foreground.
+[styles.widgets]
+border_colour = "#123741"
+selected_border_colour = "#7fe3d4"
+widget_title = { colour = "#7fe3d4", bold = true }
+text = { colour = "#e6f6f3" }
+selected_text = { colour = "#06171c", bg_colour = "#7fe3d4" }
+disabled_text = { colour = "#89aaa8" }
+bg_colour = "#06171c"
+thread_text = { colour = "#a9e5a0" }

@@ -11,15 +11,22 @@ opacity = 0.96
 padding = { x = 8, y = 6 }
 blur = false
 
-# VS Code Dark+ terminal palette. The UI accent is #007acc; the ANSI palette
-# below is what VS Code itself uses for the integrated terminal, not the
-# editor's syntax colours.
+# Frutiger Zen palette. The background is a deep teal-black rather than
+# pure black, so the aqua cursor and status accents read as light through
+# water instead of harsh white. Keep in sync with dotfiles/tmux and
+# dotfiles/bottom.
 [colors]
-primary = { background = "#1e1e1e", foreground = "#d4d4d4" }
-normal = { black = "#000000", red = "#cd3131", green = "#0dbc79", yellow = "#e5e510", blue = "#2472c8", magenta = "#bc3fbc", cyan = "#11a8cd", white = "#e5e5e5" }
-bright = { black = "#666666", red = "#f14c4c", green = "#23d18b", yellow = "#f5f543", blue = "#3b8eea", magenta = "#d670d6", cyan = "#29b8db", white = "#e5e5e5" }
-selection = { background = "#264f78", foreground = "#ffffff" }
-cursor = { text = "#1e1e1e", cursor = "#aeafad" }
+primary = { background = "#06171c", foreground = "#e6f6f3" }
+# The 16 ANSI slots map onto the palette. Magenta has no palette entry, so
+# it is a soft lavender derived from sky and rose; the bright set is tinted
+# lighter for legibility on the teal-black background.
+normal = { black = "#06171c", red = "#ff9aa8", green = "#a9e5a0", yellow = "#f0e2a6", blue = "#6cc7f0", magenta = "#c3a6e8", cyan = "#7fe3d4", white = "#e6f6f3" }
+bright = { black = "#89aaa8", red = "#ffc0c8", green = "#c8f0c2", yellow = "#f8f0c8", blue = "#a5dbf7", magenta = "#e0c4f2", cyan = "#b0f4ec", white = "#ffffff" }
+# Selection uses the raised surface so highlighted text stays legible
+# without introducing a colour outside the palette.
+selection = { background = "#123741", foreground = "#e6f6f3" }
+# Aqua cursor, dark teal text inside it.
+cursor = { text = "#06171c", cursor = "#7fe3d4" }
 
 [cursor]
 style = "Block"

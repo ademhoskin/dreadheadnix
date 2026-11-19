@@ -64,7 +64,7 @@ sudo nixos-rebuild switch --flake github:ademhoskin/dreadheadnix#inspiron
 
 These compose with `bs` — `cfg`, then `bs` on a section of the file.
 
-**`EDITOR` is `nvim`.** `Claude Code`, `git commit` and `frg` all use it.
+**`EDITOR` is `nvim`.** `git commit` and `frg` both use it.
 
 ## Search and files
 
@@ -159,11 +159,15 @@ fc-list | grep -i 'Noto Color Emoji'
 For a font nixpkgs does not package, drop it in `~/.local/share/fonts` and run
 `fc-cache -f`. It stays outside the store and survives rebuilds.
 
-Wallpapers are not in the repo. `wallpaper <image>` copies the image into
-`~/Pictures/wallpapers`, applies it through the `awww` daemon (the nixpkgs
-26.05 name for swww), and records it in `~/.config/awww/current`:
+The repo's own wallpaper is vector source,
+`dotfiles/wallpapers/frutiger-zen.svg`, symlinked to
+`~/.local/share/wallpapers/`. `wallpaper <image>` copies raster images into
+`~/Pictures/wallpapers` and renders SVGs to 4K PNG there, applies the result
+through the `awww` daemon (the nixpkgs 26.05 name for swww), and records it in
+`~/.config/awww/current`:
 
 ```sh
+wallpaper ~/.local/share/wallpapers/frutiger-zen.svg
 wallpaper ~/Downloads/foo.jpg
 wallpaper --list
 wallpaper --random

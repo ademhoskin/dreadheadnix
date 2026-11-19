@@ -2,6 +2,10 @@
 // home-manager/home.nix and started by `exec-once = waybar` in
 // dotfiles/hypr/hyprland.conf.
 //
+// The bar is a floating glass slab, not an edge-to-edge strip: the margins
+// below inset the layer surface so Hyprland's blur samples the desktop
+// behind it, and style.css draws the 14px rounded aqua border.
+//
 // JSONC, not JSON: waybar parses comments, and the ones below are the only
 // record of why each module reads the way it does.
 //
@@ -15,8 +19,15 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 34,
+  "height": 36,
   "spacing": 6,
+
+  // Inset from the top and both sides. 8px matches the gutter used by the
+  // other floating Hyprland surfaces; there is no bottom margin because the
+  // bar only ever sits at the top.
+  "margin-top": 8,
+  "margin-left": 8,
+  "margin-right": 8,
 
   "modules-left": ["hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
@@ -76,11 +87,13 @@
       "weeks-pos": "right",
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#3794ff'><b>{}</b></span>",
-        "days": "<span color='#d4d4d4'>{}</span>",
-        "weeks": "<span color='#9d9d9d'>W{}</span>",
-        "weekdays": "<span color='#569cd6'><b>{}</b></span>",
-        "today": "<span color='#e5e510'><b>{}</b></span>"
+        // Frutiger Zen accents: aqua for the month, sky for weekday
+        // headings, sun for today, muted for week numbers.
+        "months": "<span color='#7fe3d4'><b>{}</b></span>",
+        "days": "<span color='#e6f6f3'>{}</span>",
+        "weeks": "<span color='#89aaa8'>W{}</span>",
+        "weekdays": "<span color='#6cc7f0'><b>{}</b></span>",
+        "today": "<span color='#f0e2a6'><b>{}</b></span>"
       }
     }
   },
