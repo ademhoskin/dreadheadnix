@@ -1,0 +1,195 @@
+// Waybar for the Inspiron. Symlinked to ~/.config/waybar/config.jsonc by
+// home-manager/home.nix and started by `exec-once = waybar` in
+// dotfiles/hypr/hyprland.conf.
+//
+// JSONC, not JSON: waybar parses comments, and the ones below are the only
+// record of why each module reads the way it does.
+//
+// Backends this machine actually has, verified from a Hyprland session:
+//   audio   wireplumber via wpctl (pulse module speaks the Pulse API)
+//   network NetworkManager (nmcli), iwd only as NM's Wi-Fi backend
+//   battery BAT0, backlight intel_backlight
+//   cpu     thermal_zone5 is x86_pkg_temp (zone 0 is the Intel DPTF dummy)
+// Keep cliphist/wofi in sync with the keybinds in dotfiles/hypr/hyprland.conf.
+
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 6,
+
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "tray",
+    "idle_inhibitor",
+    "pulseaudio",
+    "network",
+    "bluetooth",
+    "backlight",
+    "temperature",
+    "battery",
+    "custom/power"
+  ],
+
+  // Workspaces show as numbers, one per bound SUPER+N. Only 1-5 are always
+  // drawn; 6-10 appear once used. Clicking activates, the wheel walks
+  // workspaces (the module's default behaviour).
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "0"
+    },
+    "persistent-workspaces": {
+      "*": [1, 2, 3, 4, 5]
+    },
+    "on-click": "activate",
+    "sort-by-number": true
+  },
+
+  // The focused window's title, truncated so a long title cannot push the
+  // clock off-centre.
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 48,
+    "separate-outputs": true,
+    "tooltip": false
+  },
+
+  // Hover for the full date and a month calendar. Scrolling while the tooltip
+  // is open moves through months.
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A %d %B %Y}\n<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#3794ff'><b>{}</b></span>",
+        "days": "<span color='#d4d4d4'>{}</span>",
+        "weeks": "<span color='#9d9d9d'>W{}</span>",
+        "weekdays": "<span color='#569cd6'><b>{}</b></span>",
+        "today": "<span color='#e5e510'><b>{}</b></span>"
+      }
+    }
+  },
+
+  // StatusNotifier tray. Nothing in the base system publishes icons here, but
+  // qutebrowser, virt-manager and anything else that does will land here.
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+
+  // Keep the screen awake while activated (video, builds being watched).
+  // The icon is the state: closed eye means inhibition is off.
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "\uf06e",
+      "deactivated": "\uf070"
+    },
+    "tooltip-format-activated": "Screen stays awake (click to allow idle)",
+    "tooltip-format-deactivated": "Idle allowed (click to inhibit)"
+  },
+
+  // wpctl, not pactl: pipewire is the server and pactl is not installed.
+  // Volume is capped at 150% because speakers here are quiet.
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\uf026 muted",
+    "format-icons": {
+      "headphone": "\uf025",
+      "default": ["\uf026", "\uf027", "\uf028"]
+    },
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "max-volume": 150,
+    "tooltip-format": "{desc}"
+  },
+
+  // ESSID when associated, IP on right-click. `sysmenu wifi` is the picker:
+  // visible networks, connect to a saved one, or open nmcli's prompt in
+  // alacritty for a network that needs a passphrase.
+  "network": {
+    "format-wifi": "\uf1eb {essid}",
+    "format-ethernet": "\uf6ff {ifname}",
+    "format-linked": "\uf6ff {ifname} (no IP)",
+    "format-disconnected": "\uf00d offline",
+    "format-alt": "{icon} {ipaddr}",
+    "tooltip-format-wifi": "{essid}\n{signalStrength}% · {ipaddr}",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+    "tooltip-format-disconnected": "No connection",
+    "on-click": "sysmenu wifi",
+    "on-click-right": "sysmenu wifi"
+  },
+
+  // `format-connected` shows the device alias, which is more useful than a
+  // generic "connected". Click opens `sysmenu bluetooth`.
+  "bluetooth": {
+    "format": "\uf293 {status}",
+    "format-disabled": "\uf293 off",
+    "format-no-controller": "\uf293 none",
+    "format-connected": "\uf293 {device_alias}",
+    "tooltip-format": "{controller_alias}\n{controller_address}",
+    "tooltip-format-connected": "{controller_alias}\n{device_enumerate}",
+    "on-click": "sysmenu bluetooth"
+  },
+
+  // Scroll to change brightness. brightnessctl works as a normal user through
+  // NixOS's udev rules; no sudo.
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "{icon} {percent}%",
+    "format-icons": ["\uf186", "\uf185"],
+    "on-scroll-up": "brightnessctl -d intel_backlight set 5%+",
+    "on-scroll-down": "brightnessctl -d intel_backlight set 5%-",
+    "tooltip": false
+  },
+
+  // CPU package temperature (thermal_zone5). 95 C is the throttle point for
+  // this 1360P; below that the module stays quiet.
+  "temperature": {
+    "thermal-zone": 5,
+    "critical-threshold": 95,
+    "format": "{icon} {temperatureC}°C",
+    "format-icons": ["\uf2cb", "\uf2c9", "\uf2c7"],
+    "tooltip-format": "CPU package\n{temperatureC}°C"
+  },
+
+  // BAT0, the internal battery. USB-C sources are listed by upower but are not
+  // what the bar should summarise.
+  "battery": {
+    "states": {
+      "good": 80,
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "\uf0e7 {capacity}%",
+    "format-plugged": "\uf1e6 {capacity}%",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+    "tooltip-format": "{timeTo} at {power} W",
+    "tooltip-format-discharging": "{timeTo} left at {power} W",
+    "tooltip-format-charging": "{timeTo} until full at {power} W"
+  },
+
+  // Log out, suspend, reboot, shut down. The menu is scripts/sysmenu.sh.
+  "custom/power": {
+    "format": "\uf011",
+    "tooltip": false,
+    "on-click": "sysmenu power"
+  }
+}

@@ -1,0 +1,72 @@
+/* wofi styling, shared by the launcher (`wofi --show drun`), the clipboard
+ * picker and every sysmenu menu. Symlinked to ~/.config/wofi/style.css by
+ * home-manager/home.nix.
+ *
+ * Same VS Code Dark+ palette and JetBrainsMono Nerd Font as the bar and the
+ * terminal, so a menu opened from waybar does not flash a stock GTK theme.
+ */
+
+window {
+  margin: 0;
+  padding: 0;
+  border: 2px solid #3794ff;
+  border-radius: 8px;
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
+  font-size: 13px;
+}
+
+#input {
+  margin: 8px;
+  padding: 6px 10px;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  background-color: #252526;
+  color: #d4d4d4;
+  caret-color: #3794ff;
+}
+
+#input:focus {
+  border-color: #3794ff;
+}
+
+#inner-box {
+  margin: 0 8px 8px 8px;
+  background-color: #1e1e1e;
+}
+
+#outer-box {
+  margin: 0;
+  background-color: #1e1e1e;
+}
+
+#scroll {
+  margin: 0;
+  background-color: #1e1e1e;
+}
+
+#entry {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+}
+
+#entry:selected {
+  background-color: #264f78;
+  color: #ffffff;
+}
+
+#text {
+  margin: 0;
+  color: #d4d4d4;
+}
+
+#text:selected {
+  color: #ffffff;
+}
+
+#img {
+  margin-right: 8px;
+}

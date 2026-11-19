@@ -102,7 +102,8 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `install.sh` | Runs on the ISO: disko, then `nixos-install` |
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
-| `dotfiles/` | Hyprland, alacritty, tmux, nvim, p10k, Claude config, jcode skills |
+| `scripts/sysmenu.sh` | Installed as `sysmenu`: wofi menus for power, Wi-Fi and Bluetooth |
+| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, nvim, p10k, Claude config, jcode skills |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Editor and terminal
@@ -131,6 +132,49 @@ same DeepSeek key as Claude Code and Minuet, so no second secret is needed.
 
 **Alacritty** is the terminal. `dotfiles/alacritty/alacritty.toml` is symlinked
 and uses the same VS Code Dark+ palette as Neovim and tmux.
+
+## Desktop bar
+
+**Waybar** sits at the top of the Hyprland session: workspaces and the focused
+window on the left, the clock in the middle, and the tray, idle inhibitor,
+volume, Wi-Fi, Bluetooth, brightness, CPU temperature, battery and power button
+on the right. `dotfiles/waybar/config.jsonc` and `style.css` are symlinked to
+`~/.config/waybar/`, and `exec-once = waybar` in `dotfiles/hypr/hyprland.conf`
+starts it.
+
+The bar uses one font, JetBrainsMono Nerd Font, for both text and icons, and
+the VS Code Dark+ palette from alacritty and Neovim. Module backends are the
+ones the machine actually runs: `wpctl` for audio (there is no `pactl`),
+NetworkManager for Wi-Fi, `bluetoothctl` for Bluetooth, and sysfs for the
+battery, backlight and CPU package sensor.
+
+Clicks and scrolls:
+
+| Module | Action |
+| --- | --- |
+| Workspaces | Click to switch, wheel to walk workspaces |
+| Clock | Hover for the date and a month calendar |
+| Volume | Click to mute, wheel to change volume (capped at 150%) |
+| Network | Click for `sysmenu wifi` |
+| Bluetooth | Click for `sysmenu bluetooth` |
+| Brightness | Wheel to change it |
+| Power | Click for `sysmenu power` |
+
+`sysmenu` is `scripts/sysmenu.sh`, installed by `nixos/configuration.nix` with
+its own `PATH`. A Wi-Fi network that needs a passphrase opens
+`nmcli --ask` in alacritty rather than asking through wofi, so the secret is
+never echoed or kept in wofi's history. `dotfiles/wofi/style.css` gives wofi
+the same font and palette as the bar, so the launcher and these menus do not
+fall back to the stock GTK theme.
+
+Keybinds: `Super+B` reloads a running waybar after a rebuild (the running
+process keeps the old store paths open, so the new files only take effect on
+reload), and `Super+Shift+P` opens the power menu. To try config changes
+without switching:
+
+```sh
+waybar -c dotfiles/waybar/config.jsonc -s dotfiles/waybar/style.css
+```
 
 ## Fonts and wallpaper
 

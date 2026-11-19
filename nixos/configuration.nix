@@ -181,6 +181,24 @@
       runtimeInputs = with pkgs; [ awww coreutils findutils ];
       text = builtins.readFile ../scripts/wallpaper.sh;
     })
+    # Menus behind the bar's network, Bluetooth and power modules (and the
+    # SUPER+SHIFT+P keybind). wofi, nmcli and bluetoothctl are only on PATH
+    # inside the wrapper, which is why they are listed here even though wofi
+    # is also installed above.
+    (writeShellApplication {
+      name = "sysmenu";
+      runtimeInputs = with pkgs; [
+        wofi
+        networkmanager
+        bluez
+        systemd
+        hyprland
+        alacritty
+        gawk
+        gnugrep
+      ];
+      text = builtins.readFile ../scripts/sysmenu.sh;
+    })
     waybar
     wofi
     cliphist

@@ -1,0 +1,218 @@
+/* Waybar styling. Symlinked to ~/.config/waybar/style.css by
+ * home-manager/home.nix.
+ *
+ * Palette: VS Code Dark+, the same #1e1e1e background and #d4d4d4 text as
+ * alacritty, bat and Neovim. The accent #3794ff is the prompt colour from
+ * home-manager/home.nix; #007acc proper is only 3.7:1 on this background and
+ * is not used for text.
+ *
+ * JetBrainsMono Nerd Font carries both the text and the glyphs in
+ * config.jsonc, so the bar needs no second icon font. "Font Awesome 6 Free"
+ * is a fallback for any glyph the Nerd Font patched out.
+ */
+
+* {
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", "Noto Sans", sans-serif;
+  font-size: 13px;
+}
+
+window#waybar {
+  background: rgba(30, 30, 30, 0.94);
+  color: #d4d4d4;
+  border-bottom: 1px solid rgba(55, 148, 255, 0.35);
+}
+
+/* Every module gets the same horizontal rhythm; per-module rules below only
+ * add colour and state. */
+#workspaces,
+#window,
+#clock,
+#tray,
+#idle_inhibitor,
+#pulseaudio,
+#network,
+#bluetooth,
+#backlight,
+#temperature,
+#battery,
+#custom-power {
+  padding: 0 9px;
+  background: transparent;
+}
+
+/* --- Workspaces --- */
+
+#workspaces button {
+  padding: 0 8px;
+  margin: 4px 2px;
+  border-radius: 6px;
+  color: #9d9d9d;
+  background: transparent;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+#workspaces button:hover {
+  color: #ffffff;
+  background: rgba(55, 148, 255, 0.24);
+}
+
+#workspaces button.active {
+  color: #ffffff;
+  background: #264f78;
+}
+
+#workspaces button.urgent {
+  color: #ffffff;
+  background: #cd3131;
+}
+
+#workspaces button.empty {
+  color: #6a6a6a;
+}
+
+/* --- Window title --- */
+
+#window {
+  color: #9d9d9d;
+  font-style: italic;
+}
+
+#window.empty {
+  color: transparent;
+}
+
+/* --- Clock --- */
+
+#clock {
+  color: #3794ff;
+  font-weight: bold;
+}
+
+/* --- Tray --- */
+
+#tray {
+  padding: 0 6px;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+}
+
+/* --- Idle inhibitor: lit means the screen is being kept awake --- */
+
+#idle_inhibitor.activated {
+  color: #e5e510;
+}
+
+#idle_inhibitor.deactivated {
+  color: #6a6a6a;
+}
+
+/* --- Audio --- */
+
+#pulseaudio {
+  color: #d4d4d4;
+}
+
+#pulseaudio.muted {
+  color: #9d9d9d;
+}
+
+/* --- Network --- */
+
+#network {
+  color: #23d18b;
+}
+
+#network.disconnected,
+#network.disabled {
+  color: #f14c4c;
+}
+
+/* --- Bluetooth --- */
+
+#bluetooth {
+  color: #569cd6;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+  color: #6a6a6a;
+}
+
+#bluetooth.connected {
+  color: #569cd6;
+}
+
+/* --- Backlight and temperature --- */
+
+#backlight {
+  color: #d4d4d4;
+}
+
+#temperature {
+  color: #d4d4d4;
+}
+
+#temperature.critical {
+  color: #f14c4c;
+  animation: blink 1s steps(2) infinite;
+}
+
+/* --- Battery --- */
+
+#battery {
+  color: #23d18b;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: #4ec9b0;
+}
+
+#battery.warning:not(.charging) {
+  color: #e5e510;
+}
+
+#battery.critical:not(.charging) {
+  color: #f14c4c;
+  animation: blink 1s steps(2) infinite;
+}
+
+/* --- Power --- */
+
+#custom-power {
+  color: #9d9d9d;
+  padding: 0 12px 0 9px;
+}
+
+#custom-power:hover {
+  color: #ffffff;
+  background: #cd3131;
+}
+
+/* --- Tooltips (clock calendar, module details) --- */
+
+tooltip {
+  background: #1e1e1e;
+  border: 1px solid #3794ff;
+  border-radius: 6px;
+}
+
+tooltip label {
+  color: #d4d4d4;
+  padding: 6px;
+}
+
+@keyframes blink {
+  to {
+    color: #1e1e1e;
+  }
+}

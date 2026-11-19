@@ -252,6 +252,18 @@ in {
     ".config/alacritty/alacritty.toml".source = "${dotfiles}/alacritty/alacritty.toml";
     ".p10k.zsh".source = "${dotfiles}/p10k.zsh";
 
+    # Waybar. Plain dotfiles rather than programs.waybar: the home-manager
+    # module renders its attrs to JSON and a Nix string for the CSS, which
+    # makes the click commands and colour values harder to read. Keeping the
+    # real files here also means `waybar -c dotfiles/waybar/config.jsonc -s
+    # dotfiles/waybar/style.css` tests exactly what ships, without a rebuild.
+    # Hyprland starts the bar with `exec-once = waybar`.
+    ".config/waybar/config.jsonc".source = "${dotfiles}/waybar/config.jsonc";
+    ".config/waybar/style.css".source = "${dotfiles}/waybar/style.css";
+    # wofi is the launcher, the clipboard picker and every sysmenu menu; one
+    # stylesheet keeps all three on the bar's palette.
+    ".config/wofi/style.css".source = "${dotfiles}/wofi/style.css";
+
     # Wallpapers are deliberately NOT here. They live in ~/Pictures/wallpapers
     # and are applied by the `wallpaper` helper, so swapping one is a command
     # rather than a rebuild — and the repo does not carry a multi-megabyte
