@@ -1,0 +1,93 @@
+/* wofi styling, shared by the launcher (`wofi --show drun`), the clipboard
+ * picker and every sysmenu menu. Symlinked to ~/.config/wofi/style.css by
+ * home-manager/home.nix.
+ *
+ * Dark Modern palette, same values as dotfiles/hypr/hyprland.lua and the bar.
+ * The window background is deliberately
+ * translucent: the matching `hl.layer_rule({ blur = true, ignore_alpha = ... })`
+ * entries in hyprland.lua blur the wallpaper through it, so the panel reads
+ * as smoked glass. The body alpha has to stay above the `ignorealpha` threshold
+ * (0.2) for the blur to apply; the fully transparent corners fall below it
+ * and stay cut out. Raising the background alpha without raising the
+ * threshold (or vice versa) makes the corners turn opaque and square.
+ *
+ * Colours: bg #1f1f1f, surface #181818, line #2b2b2b, text #cccccc,
+ * muted #666666, accent #0078d4, purple #bc3fbc, red #f14c4c, yellow #e5e510.
+ */
+
+window {
+  margin: 0;
+  padding: 0;
+  /* 2px blue keeps the glass edge visible against the dark wallpaper; a 1px
+   * border disappears at rounding 14. */
+  border: 2px solid #0078d4;
+  border-radius: 14px;
+  /* 0.88 keeps the body well above the 0.2 ignorealpha threshold in
+   * hyprland.lua, so the glass blurs while the transparent corners are
+   * skipped. */
+  background-color: rgba(31, 31, 31, 0.88);
+  color: #cccccc;
+  font-family: "Iosevka Nerd Font", "Noto Sans", sans-serif;
+  font-size: 13px;
+}
+
+#input {
+  margin: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(188, 63, 188, 0.55);
+  border-radius: 10px;
+  background-color: rgba(24, 24, 24, 0.88);
+  color: #cccccc;
+  caret-color: #0078d4;
+}
+
+/* Purple for the resting edge, blue once the field owns focus, so the two
+ * palette accents track the window border gradient. */
+#input:focus {
+  border-color: #0078d4;
+}
+
+#inner-box {
+  margin: 0 10px 10px 10px;
+  /* transparent, not bg: a solid child would cover the blurred glass and
+   * undo the layer rule. */
+  background-color: transparent;
+}
+
+#outer-box {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+}
+
+#scroll {
+  margin: 0;
+  background-color: transparent;
+}
+
+#entry {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #cccccc;
+}
+
+/* A blue wash rather than a solid fill: the wallpaper still shows through
+ * the highlight, which is what sells the frosted panel. */
+#entry:selected {
+  background-color: rgba(0, 120, 212, 0.24);
+  color: #cccccc;
+}
+
+#text {
+  margin: 0;
+  color: #cccccc;
+}
+
+#text:selected {
+  color: #cccccc;
+}
+
+#img {
+  margin-right: 8px;
+}
