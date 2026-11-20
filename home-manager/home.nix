@@ -228,6 +228,54 @@ in {
     x11.enable = true;
   };
 
+  # --- Appearance: dark by default ---
+  #
+  # Adwaita-dark rather than a third-party theme: it is the one theme every
+  # portal, libadwaita app and GTK file chooser understands, and being the
+  # stock theme it never breaks on a toolkit update. The window chrome around
+  # it is already the vaporwave palette; this only stops apps from painting
+  # white.
+  #
+  # gtk.colorScheme writes gtk-application-prefer-dark-theme (GTK3/4) and the
+  # portal hint; the dconf entry is what libadwaita and the GTK portal read,
+  # so both are needed.
+  gtk = {
+    enable = true;
+    theme = {
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
+    };
+    iconTheme = {
+      name = "Adwaita";
+      package = pkgs.adwaita-icon-theme;
+    };
+    colorScheme = "dark";
+  };
+
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = "prefer-dark";
+    gtk-theme = "Adwaita-dark";
+  };
+
+  # Qt: qt6ct is the platform theme (exported in hyprland.conf), and these
+  # settings files are what it reads. The same values go into qt5ct because
+  # Qt5 apps use that plugin; qt.style.name installs adwaita-qt/adwaita-qt6,
+  # which are the style plugins the `adwaita-dark` name resolves to.
+  qt = {
+    enable = true;
+    style.name = "adwaita-dark";
+    qt5ctSettings.Appearance = {
+      style = "adwaita-dark";
+      icon_theme = "Adwaita";
+      standard_dialogs = "xdgdesktopportal";
+    };
+    qt6ctSettings.Appearance = {
+      style = "adwaita-dark";
+      icon_theme = "Adwaita";
+      standard_dialogs = "xdgdesktopportal";
+    };
+  };
+
   # --- Config from this repo ---
   #
   # Neovim's config is symlinked entry-by-entry rather than as one directory:

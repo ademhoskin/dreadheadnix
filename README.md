@@ -98,12 +98,14 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `nixos/installer.nix` | The custom ISO: bakes the repo in at `/etc/dreadheadnix` |
 | `home-manager/home.nix` | Shell, git, zsh/p10k, Neovim, jcode, dev toolchain |
 | `pkgs/jcode.nix` | Pinned jcode release binary, patched for NixOS |
+| `pkgs/tmux.nix` | tmux from master, over nixpkgs' 3.6a, so pane images work |
+| `pkgs/sddm-vaporwave.nix` | sddm-astronaut with the palette and generated wallpaper, as the greeter theme |
 | `docs/toolchain.md` | Every dev tool: what it is, how to use it, and what it's wired into |
 | `install.sh` | Runs on the ISO: disko, then `nixos-install` |
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
 | `scripts/sysmenu.sh` | Installed as `sysmenu`: wofi menus for power, Wi-Fi and Bluetooth |
-| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, btop, nvim, p10k, wallpaper art, agent rules, jcode skills |
+| `dotfiles/` | Hyprland, waybar, wofi, kitty, alacritty, tmux, btop, sddm, nvim, p10k, wallpaper art, agent rules, jcode skills |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Editor and terminal

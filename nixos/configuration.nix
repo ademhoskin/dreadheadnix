@@ -12,6 +12,12 @@ let
   hmBackup = pkgs.writeShellScript "hm-backup" ''
     exec ${pkgs.coreutils}/bin/mv -- "$1" "$1.$(${pkgs.coreutils}/bin/date +%Y%m%d%H%M%S).bak"
   '';
+
+  # The generated wallpaper and the greeter theme built on it. Both are needed
+  # here because SDDM runs before any home-manager profile is loaded: the
+  # greeter can only see store paths baked into the system closure.
+  themeWallpaper = pkgs.callPackage ../pkgs/vaporwave-wallpaper.nix { };
+  sddmTheme = pkgs.callPackage ../pkgs/sddm-vaporwave.nix { inherit themeWallpaper; };
 in
 {
   imports = [
@@ -126,6 +132,15 @@ in
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
+    # The waybar slab on the generated wallpaper; see dotfiles/sddm/vaporwave.conf
+    # and pkgs/sddm-vaporwave.nix. A path rather than a theme name because the
+    # theme lives in the store and is not part of sddm's own theme directory.
+    theme = "${sddmTheme}/share/sddm/themes/vaporwave";
+    # sddm-astronaut is QML: it imports QtMultimedia (video backgrounds) and
+    # QtQuick.Effects, and offers a virtual keyboard. Listing the modules here
+    # puts them on the greeter's QML import path even though our theme only
+    # uses the static-image path.
+    extraPackages = with pkgs.qt6; [ qtmultimedia qtsvg qtvirtualkeyboard ];
   };
   # SDDM appends ".desktop" to this; nothing sets it for us, and without it
   # SDDM picks its own default session.
