@@ -504,6 +504,12 @@ in {
     terraform
     terraform-ls
 
+    # Desktop: Discord is unfree, but nixpkgs.config.allowUnfree is set in
+    # nixos/configuration.nix. The native client is what exposes the local
+    # discord-ipc-0 socket that cord.nvim needs; a Discord tab in Chrome does
+    # not, so Rich Presence has nowhere to connect.
+    discord
+
     # misc
     awscli2
     subversion
