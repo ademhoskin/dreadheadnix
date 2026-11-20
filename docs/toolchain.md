@@ -315,6 +315,15 @@ jcode keeps its own login rather than reading `DEEPSEEK_API_KEY`. `jcode auth
 status` should report `deepseek` available; if it does not, run `jcode login`
 (or accept jcode's consent-gated import of the pi login).
 
+## Neovim extras
+
+| Plugin | Use | Wired in |
+| --- | --- | --- |
+| **Cord** | Discord Rich Presence | `dotfiles/nvim/lua/plugins/cord.lua` |
+
+Cord starts with defaults and needs no Discord application ID; it is cosmetic,
+stays silent when Discord is not running, and hooks nothing into editing.
+
 ## Adding or removing a tool
 
 Add it to `home.packages` in `home-manager/home.nix`. If a `programs.<name>`
