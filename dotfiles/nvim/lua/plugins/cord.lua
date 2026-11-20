@@ -12,9 +12,11 @@ return {
   "vyfor/cord.nvim",
   opts = {
     editor = {
-      -- The repo is a LazyVim config, so the LaZyVim icon is honest. It also
-      -- keeps the large image distinct from the per-filetype language icon.
-      client = "lazyvim",
+      -- The `neovim` client id, not `lazyvim`: Discord shows the name of the
+      -- application the id belongs to, so this is what makes the presence read
+      -- "Neovim" instead of "LazyVim". LazyVim is still the config; only the
+      -- advertised app name and icon change.
+      client = "neovim",
       tooltip = "NixOS · LazyVim",
     },
     display = {
