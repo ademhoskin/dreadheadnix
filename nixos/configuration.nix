@@ -24,6 +24,19 @@ in
 
   nixpkgs.config.allowUnfree = true;
 
+  # See pkgs/tmux.nix: nixpkgs' tmux drops the APC sequences that carry kitty
+  # graphics, so inline images cannot survive a pane. `tmux = prev.tmux` is
+  # passed explicitly because resolving it from the final package set would be
+  # the overlay's own definition of tmux and recurse.
+  nixpkgs.overlays = [
+    (final: prev: {
+      tmux = final.callPackage ../pkgs/tmux.nix {
+        tmux = prev.tmux;
+        tmux-src = inputs.tmux-src;
+      };
+    })
+  ];
+
   nix = {
     settings = {
       experimental-features = [ "nix-command" "flakes" ];

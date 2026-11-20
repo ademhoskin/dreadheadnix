@@ -16,6 +16,16 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # tmux master. The pane image path (image-kitty.c, which is what lets the
+    # kitty graphics protocol survive a tmux pane) landed after the 3.8
+    # release, so no tagged tmux has it. This tracks master instead of a
+    # hard-coded commit: `nix flake update tmux-src` moves it, and flake.lock
+    # keeps builds reproducible between those updates.
+    tmux-src = {
+      url = "github:tmux/tmux/master";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, disko, ... } @ inputs:

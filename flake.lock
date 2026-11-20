@@ -61,7 +61,25 @@
       "inputs": {
         "disko": "disko",
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "tmux-src": "tmux-src"
+      }
+    },
+    "tmux-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795027395,
+        "narHash": "sha256-eIwa9CIL/SoNTPndcGcZDDbtgDW+QcogGCmTeTN0n84=",
+        "owner": "tmux",
+        "repo": "tmux",
+        "rev": "c8def16706c8552017ad4b174ddf5b0feba6a1c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tmux",
+        "ref": "master",
+        "repo": "tmux",
+        "type": "github"
       }
     }
   },
