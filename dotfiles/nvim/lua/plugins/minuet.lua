@@ -1,7 +1,8 @@
 -- DeepSeek AI completion via Minuet
--- Needs: DEEPSEEK_API_KEY env var (get one at platform.deepseek.com).
--- home-manager derives it from the same ~/.config/claude/env token that
--- Claude Code uses, so there is one secret file rather than two.
+-- Needs: DEEPSEEK_API_KEY env var (get one at platform.deepseek.com). zsh
+-- sources it at shell start from ~/.config/deepseek/env (see the
+-- zsh.initContent block in home-manager/home.nix); the repo is public, so the
+-- key cannot live here or in home.sessionVariables.
 -- Model: deepseek-flash (V4.1 Flash, released 2026-09-10). Replaces the old
 -- deepseek-v4-pro pin — as of 2026-09-14 12:00 CST DeepSeek reroutes v4-pro
 -- requests to V4.1 Flash anyway, and Flash is ~3x cheaper with a higher
