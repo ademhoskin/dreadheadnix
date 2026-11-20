@@ -201,6 +201,11 @@ in {
     # as the terminal and Neovim instead of using Monokai Extended.
     BAT_THEME = "Catppuccin Mocha";
 
+    # .NET CLI: no first-run banner and no telemetry. Read only by the SDK, so
+    # they are harmless everywhere else.
+    DOTNET_NOLOGO = "1";
+    DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+
     # Video decode flags live in the wrapper itself (see the google-chrome
     # override in nixos/configuration.nix), not in session variables: this
     # block only reaches shells and systemd user units, so Chrome started from
@@ -434,7 +439,12 @@ in {
     kotlin
     kotlin-language-server
     ktlint
-    dotnet-sdk
+    # .NET 11. `dotnet-sdk` is the 8.0 LTS that nixpkgs maps the bare name to;
+    # 11 is still a release candidate in this pin (11.0.100-rc.1). The SDK
+    # bundles the NativeAOT ILCompiler; `dotnet publish -p:PublishAot=true`
+    # only needs clang and a linker from PATH, both already installed. Build
+    # net8.0 projects from this SDK if needed; only the SDK is 11.
+    dotnet-sdk_11
 
     # Nix. nixfmt-rfc-style is now the same package as nixfmt and warns.
     nil
