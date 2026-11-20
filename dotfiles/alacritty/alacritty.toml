@@ -13,7 +13,7 @@ blur = false
 
 # Vaporwave palette. The background is a deep aubergine-black rather than
 # pure black, so the orange cursor and violet accents read as a sunset glow
-# rather than harsh white. Keep in sync with dotfiles/tmux, dotfiles/bottom,
+# rather than harsh white. Keep in sync with dotfiles/tmux, dotfiles/btop,
 # dotfiles/p10k.zsh and dotfiles/nvim.
 #
 # Palette:

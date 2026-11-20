@@ -1,5 +1,5 @@
 -- Vaporwave: catppuccin mocha with the palette from dotfiles/alacritty,
--- tmux, bottom and p10k.zsh.
+-- tmux, btop and p10k.zsh.
 --
 -- The palette is applied through catppuccin's color_overrides so every
 -- highlight group, integration, and terminal colour is derived from it. base,

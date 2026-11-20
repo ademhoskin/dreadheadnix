@@ -1,0 +1,70 @@
+# Vaporwave btop theme. Keep in sync with dotfiles/alacritty,
+# dotfiles/tmux and dotfiles/p10k.zsh, and with the palette comments in
+# dotfiles/hypr/hyprland.conf.
+#
+# btop takes #rrggbb, so these are the literal palette values rather than ANSI
+# slot numbers. That keeps the graphs matching the terminal even if the ANSI
+# palette is remapped elsewhere.
+#
+# Palette:
+#   base    #07030d   surface #140a1e   raised  #241236   line #33194d
+#   text    #f6ecf8   muted   #a78bb8
+#   violet  #b967ff   orange  #ff7a2d   amber   #ffd27a   magenta #ff4fa3
+#   teal    #6fe3e1   mint    #7ee2a8
+
+theme[main_bg]="#07030d"
+theme[main_fg]="#f6ecf8"
+theme[title]="#ffd27a"
+theme[hi_fg]="#b967ff"
+theme[selected_bg]="#b967ff"
+theme[selected_fg]="#07030d"
+theme[inactive_fg]="#a78bb8"
+theme[graph_text]="#ffd27a"
+theme[meter_bg]="#241236"
+theme[proc_misc]="#ff4fa3"
+
+# Widget chrome: each box gets its own accent so the layout reads at a glance.
+theme[cpu_box]="#b967ff"
+theme[mem_box]="#ff4fa3"
+theme[net_box]="#6fe3e1"
+theme[proc_box]="#ff7a2d"
+theme[div_line]="#33194d"
+
+# Temperature: cold to hot.
+theme[temp_start]="#6fe3e1"
+theme[temp_mid]="#ffd27a"
+theme[temp_end]="#ff4fa3"
+
+theme[cpu_start]="#b967ff"
+theme[cpu_mid]="#ff7a2d"
+theme[cpu_end]="#ff4fa3"
+
+# Memory. Distinct hues per category so the stacked areas stay readable.
+theme[free_start]="#241236"
+theme[free_mid]="#33194d"
+theme[free_end]="#a78bb8"
+
+theme[cached_start]="#8f7bff"
+theme[cached_mid]="#b3a3ff"
+theme[cached_end]="#a78bb8"
+
+theme[available_start]="#6fe3e1"
+theme[available_mid]="#a5f2f0"
+theme[available_end]="#7ee2a8"
+
+theme[used_start]="#b967ff"
+theme[used_mid]="#ff7a2d"
+theme[used_end]="#ff4fa3"
+
+# Network: violet for receive, amber for transmit.
+theme[download_start]="#8f7bff"
+theme[download_mid]="#b967ff"
+theme[download_end]="#ff4fa3"
+
+theme[upload_start]="#ffd27a"
+theme[upload_mid]="#ff7a2d"
+theme[upload_end]="#ff4fa3"
+
+theme[process_start]="#b967ff"
+theme[process_mid]="#ff7a2d"
+theme[process_end]="#ff4fa3"

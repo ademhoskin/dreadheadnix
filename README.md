@@ -103,7 +103,7 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
 | `scripts/sysmenu.sh` | Installed as `sysmenu`: wofi menus for power, Wi-Fi and Bluetooth |
-| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, bottom, nvim, p10k, wallpaper art, agent rules, jcode skills |
+| `dotfiles/` | Hyprland, waybar, wofi, alacritty, tmux, btop, nvim, p10k, wallpaper art, agent rules, jcode skills |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Editor and terminal
@@ -148,7 +148,7 @@ starts it.
 The bar uses one font, JetBrainsMono Nerd Font, for both text and icons, on a
 floating slab of smoked aubergine glass: rounded corners, violet border and an
 orange-to-violet active pill, with Hyprland's blur layer rule behind it. The
-palette is shared with kitty, alacritty, tmux, bottom and Neovim. Module
+palette is shared with kitty, alacritty, tmux, btop and Neovim. Module
 backends are the ones the machine
 actually runs: `wpctl` for audio (there is no `pactl`), NetworkManager for
 Wi-Fi, `bluetoothctl` for Bluetooth, and sysfs for the battery, backlight and

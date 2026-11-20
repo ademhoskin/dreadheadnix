@@ -75,7 +75,7 @@ These compose with `bs` — `cfg`, then `bs` on a section of the file.
 | **bat** | `cat` with syntax highlighting | `cat`/`catp` aliases, `bs`, the fzf preview in `frg` |
 | **eza** | Modern `ls` | `ls`, `ll`, `la`, `tree` aliases replace the originals |
 | **glow** | Markdown renderer in the terminal | Nothing — standalone |
-| **bottom** (`btm`) | `top` replacement | The `top` alias |
+| **btop** | `top` replacement | The `top` alias |
 
 Note the aliases are *replacements*: `ls` runs `eza`, and `tree` is
 `eza --tree`. The real binaries are still there if you need them.

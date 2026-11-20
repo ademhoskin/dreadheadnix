@@ -73,7 +73,7 @@ in {
       ll = "eza -lh --icons --git --group-directories-first";
       la = "eza -lah --icons --git --group-directories-first";
       tree = "eza --tree --icons";
-      top = "btm";
+      top = "btop";
       jq = "jq -C";
 
       # cat keeps cat's output shape — no header, no line numbers, no pager —
@@ -260,8 +260,11 @@ in {
     # stylesheet keeps all three on the bar's palette.
     ".config/wofi/style.css".source = "${dotfiles}/wofi/style.css";
 
-    # bottom (btm) themes. btm reads ~/.config/bottom/bottom.toml.
-    ".config/bottom/bottom.toml".source = "${dotfiles}/bottom/bottom.toml";
+    # btop (the top replacement). btop resolves color_theme relative to its
+    # own themes/ directory, so the theme ships next to btop.conf rather than
+    # in a shared theme tree.
+    ".config/btop/btop.conf".source = "${dotfiles}/btop/btop.conf";
+    ".config/btop/themes/vaporwave.theme".source = "${dotfiles}/btop/themes/vaporwave.theme";
 
     # The theme wallpaper, as a generated raster PNG. `wallpaper --default`
     # copies it into ~/Pictures/wallpapers and applies it, so the store path
@@ -323,7 +326,7 @@ in {
     bat
     eza
     glow
-    bottom
+    btop
 
     # jcode: pinned upstream release binary, patched for NixOS and wrapped with
     # --no-update so its self-updater cannot write into the store. See
