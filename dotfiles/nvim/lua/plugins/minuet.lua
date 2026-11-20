@@ -50,12 +50,13 @@ return {
     -- register minuet as a blink.cmp source
     "saghen/blink.cmp",
     optional = true,
+    -- LazyVim lists "sources.default" in blink's opts_extend, so this list is
+    -- appended to LazyVim's own sources instead of replacing it. Only "minuet"
+    -- belongs here; listing "lsp", "path", ... again just duplicates entries
+    -- (blink deduplicates before use, but the config would be lying).
     opts = {
-      -- Completion sources: keep the normal LazyVim/blink set and
-      -- appending minuet. Setting this list to just { "minuet" } would replace
-      -- LSP, path, snippet and buffer completion rather than add to it.
       sources = {
-        default = { "lsp", "path", "snippets", "buffer", "minuet" },
+        default = { "minuet" },
         providers = {
           minuet = {
             name = "minuet",
