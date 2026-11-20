@@ -212,6 +212,22 @@ in {
     # sourcing block in zsh.initContent above.
   };
 
+  # --- Cursor ---
+  #
+  # Bibata's Modern-Amber variant: the amber tips match the #ffd27a accent in
+  # the palette, and the dark body stays legible on both the near-black
+  # background and light windows. gtk.enable writes the GTK settings so
+  # Wayland-native GTK apps agree with the session; Hyprland itself does not
+  # read this (it is started by SDDM, not a home-manager session), so the same
+  # theme is also exported in dotfiles/hypr/hyprland.conf.
+  home.pointerCursor = {
+    name = "Bibata-Modern-Amber";
+    package = pkgs.bibata-cursors;
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+  };
+
   # --- Config from this repo ---
   #
   # Neovim's config is symlinked entry-by-entry rather than as one directory:
