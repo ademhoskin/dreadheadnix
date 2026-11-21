@@ -160,6 +160,32 @@ in
     wireplumber.enable = true;
   };
 
+  # --- Media ---
+  #
+  # DLNA for the Roku. Roku's "Media Player" channel browses UPnP/DLNA servers,
+  # so this is how files get onto the TV without a proprietary protocol (Roku
+  # has no Google Cast, and its AirPlay support is model-dependent).
+  #
+  # /srv/media rather than a home directory: minidlna runs as its own
+  # unprivileged user, and a home directory is mode 0700. The module relaxes
+  # ProtectHome for /home paths, but it cannot fix permissions, so the daemon
+  # still would not be able to read the files.
+  services.minidlna = {
+    enable = true;
+    openFirewall = true;   # SSDP 1900/udp + HTTP 8200/tcp
+    settings = {
+      friendly_name = "dreadheadnix";
+      media_dir = [ "/srv/media" ];   # untyped: audio, video and pictures
+      # Pick up files added after startup without a rescan.
+      inotify = "yes";
+    };
+  };
+
+  # Writable by the operator, traversable by minidlna.
+  systemd.tmpfiles.rules = [
+    "d /srv/media 0755 dreadheadcoder users -"
+  ];
+
   # --- Peripherals and services ---
   services.printing.enable = true;
   services.avahi = {
