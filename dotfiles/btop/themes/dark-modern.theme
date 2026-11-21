@@ -1,0 +1,67 @@
+# Dark Modern btop theme. Keep in sync with dotfiles/kitty, dotfiles/tmux,
+# and the starship settings in home.nix.
+#
+# btop takes #rrggbb, so these are the literal palette values rather than ANSI
+# slot numbers. That keeps the graphs matching the terminal even if the ANSI
+# palette is remapped elsewhere.
+#
+# Palette: bg #1f1f1f, surface #181818, line #2b2b2b, selection #264f78
+# text #cccccc, muted #666666, accent #0078d4, magenta #bc3fbc
+# red #f14c4c, yellow #e5e510, green #23d18b, cyan #29b8db, teal #4ec9b0
+
+theme[main_bg]="#1f1f1f"
+theme[main_fg]="#cccccc"
+theme[title]="#e5e510"
+theme[hi_fg]="#0078d4"
+theme[selected_bg]="#0078d4"
+theme[selected_fg]="#1f1f1f"
+theme[inactive_fg]="#666666"
+theme[graph_text]="#e5e510"
+theme[meter_bg]="#181818"
+theme[proc_misc]="#bc3fbc"
+
+# Widget chrome: each box gets its own accent so the layout reads at a glance.
+theme[cpu_box]="#0078d4"
+theme[mem_box]="#bc3fbc"
+theme[net_box]="#29b8db"
+theme[proc_box]="#4ec9b0"
+theme[div_line]="#2b2b2b"
+
+# Temperature: cold to hot.
+theme[temp_start]="#29b8db"
+theme[temp_mid]="#e5e510"
+theme[temp_end]="#f14c4c"
+
+theme[cpu_start]="#0078d4"
+theme[cpu_mid]="#4ec9b0"
+theme[cpu_end]="#f14c4c"
+
+# Memory. Distinct hues per category so the stacked areas stay readable.
+theme[free_start]="#181818"
+theme[free_mid]="#2b2b2b"
+theme[free_end]="#666666"
+
+theme[cached_start]="#23d18b"
+theme[cached_mid]="#0dbc79"
+theme[cached_end]="#666666"
+
+theme[available_start]="#29b8db"
+theme[available_mid]="#11a8cd"
+theme[available_end]="#23d18b"
+
+theme[used_start]="#0078d4"
+theme[used_mid]="#4ec9b0"
+theme[used_end]="#f14c4c"
+
+# Network: blue for receive, yellow for transmit.
+theme[download_start]="#0078d4"
+theme[download_mid]="#29b8db"
+theme[download_end]="#bc3fbc"
+
+theme[upload_start]="#e5e510"
+theme[upload_mid]="#f5f543"
+theme[upload_end]="#f14c4c"
+
+theme[process_start]="#0078d4"
+theme[process_mid]="#4ec9b0"
+theme[process_end]="#f14c4c"
