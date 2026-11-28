@@ -411,6 +411,32 @@ in {
     imv
     fastfetch
 
+    # Windows Server Core VM helper; the shell source stays in scripts/ so it
+    # can be linted and run standalone. @virtioWin@ is the store path of the
+    # virtio-win driver tree the create step packs into a CD-ROM ISO.
+    (pkgs.writeShellApplication {
+      name = "win-core";
+      runtimeInputs = with pkgs; [
+        libvirt
+        virt-manager
+        virt-viewer
+        virtio-win
+        xorriso
+        openssh
+        gnugrep
+        coreutils
+        gawk
+      ];
+      text = builtins.replaceStrings [ "@virtioWin@" ] [ "${pkgs.virtio-win}" ]
+        (builtins.readFile ../scripts/win-core.sh);
+    })
+
+    # Headless Windows access: xfreerdp for RDP; pwsh for host-side WinRM
+    # sessions to the guest (the Enable-PSRemoting step in `win-core ps`),
+    # not for anything run on the guest itself.
+    freerdp
+    powershell
+
     # snacks.image converts SVG/PDF via imagemagick+ghostscript;
     # utftex/latex2text back render-markdown unicode LaTeX math.
     imagemagick

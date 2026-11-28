@@ -82,6 +82,10 @@ disko is whole-disk destructive and there is no undo, so test the flow in a VM b
 
 Then run `install.sh` inside the VM against `/dev/vda`, not `/dev/nvme0n1` — `qemu-run.sh` attaches disks as virtio-blk, so the guest sees `vda` where the laptop has `nvme0n1`. (The CI rehearsal attaches its disk as NVMe instead, so there it is `/dev/nvme0n1` and matches the laptop exactly.)
 
+## Windows in a VM
+
+This laptop also runs a Windows Server Core guest rootlessly (no sudo), managed by the installed `win-core` command. See [docs/windows-core.md](docs/windows-core.md).
+
 ## What CI actually checks
 
 Two jobs, and they check very different things.
@@ -111,6 +115,8 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `pkgs/tmux.nix` | tmux from master, over nixpkgs' 3.8, so pane images work |
 | `pkgs/sddm-dark-modern.nix` | sddm-astronaut with the Dark Modern palette and generated wallpaper, as the greeter theme |
 | `docs/toolchain.md` | Every dev tool: what it is, how to use it, and what it's wired into |
+| `docs/windows-core.md` | Windows Server Core VM via `win-core`: rootless KVM, install, SSH/RDP/EMS, virtio, snapshots |
+| `scripts/win-core.sh` | Installed as `win-core`: rootless Windows Server Core VM helper |
 | `install.sh` | Runs on the ISO: disko, then `nixos-install` |
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
