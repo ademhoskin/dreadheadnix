@@ -47,7 +47,12 @@ added_lines() {
 
 for f in "${files[@]}"; do
   [[ -f $f && $f =~ $code_re ]] || continue
-  if ! out=$(added_lines "$f" | awk -v file="$f" '
+  # '--' is comment syntax only in lua/hs; in shell it is a flag prefix.
+  case $f in
+    *.lua|*.hs) dash_comment=1 ;;
+    *) dash_comment=0 ;;
+  esac
+  if ! out=$(added_lines "$f" | awk -v file="$f" -v dash="$dash_comment" '
     BEGIN { run = 0; start = 0; in_doc = 0; bad = 0 }
     {
       n = $0; sub(/\t.*/, "", n)
@@ -56,7 +61,7 @@ for f in "${files[@]}"; do
         in_doc = (t !~ /\*\//); run = 0; next
       }
       if (in_doc) { if (t ~ /\*\//) in_doc = 0; run = 0; next }
-      if (t ~ /^#/ || t ~ /^\/\// || t ~ /^\/\*/ || t ~ /^\*/ || t ~ /^--/ || t ~ /^;;/) {
+      if (t ~ /^#/ || t ~ /^\/\// || t ~ /^\/\*/ || t ~ /^\*/ || (dash && t ~ /^--/) || t ~ /^;;/) {
         if (run == 0) start = n
         run++
       } else {
