@@ -32,6 +32,19 @@
 -- Note checktime only RELOADS clean buffers. If you have unsaved changes and
 -- the file moved underneath you, Neovim asks instead of discarding your work,
 -- which is the correct default.
+vim.opt.autoread = true
+
+-- Poll: autocmds can miss a change while idle (headless panes never fire
+-- FocusGained). A bare uv timer handle is unreferenced once this module returns,
+-- so luv collects it; deferring recursively keeps the timer alive via the callback.
+local function poll_checktime()
+  vim.defer_fn(function()
+    vim.cmd("silent! checktime")
+    poll_checktime()
+  end, 1000)
+end
+poll_checktime()
+
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave", "CursorHold" }, {
   group = vim.api.nvim_create_augroup("ReloadChangedFiles", { clear = true }),
   command = "checktime",
