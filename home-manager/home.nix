@@ -411,24 +411,23 @@ in {
     imv
     fastfetch
 
-    # Windows Server Core VM helper; the shell source stays in scripts/ so it
-    # can be linted and run standalone. @virtioWin@ is the store path of the
-    # virtio-win driver tree the create step packs into a CD-ROM ISO.
+    # Windows Server Core VM helper; the Python source stays in scripts/ so it
+    # can be linted and run standalone. @virtioWin@ is substituted with the
+    # virtio-win store path at build time; the wrapper execs it with python3.
     (pkgs.writeShellApplication {
       name = "win-core";
       runtimeInputs = with pkgs; [
         libvirt
         virt-manager
         virt-viewer
-        virtio-win
         xorriso
         openssh
-        gnugrep
-        coreutils
-        gawk
       ];
-      text = builtins.replaceStrings [ "@virtioWin@" ] [ "${pkgs.virtio-win}" ]
-        (builtins.readFile ../scripts/win-core.sh);
+      text = ''
+        exec ${pkgs.python3}/bin/python3 ${pkgs.writeText "win-core.py"
+          (builtins.replaceStrings [ "@virtioWin@" ] [ "${pkgs.virtio-win}" ]
+            (builtins.readFile ../scripts/win-core.py))} "$@"
+      '';
     })
 
     # Headless Windows access: xfreerdp for RDP; pwsh for host-side WinRM

@@ -1,6 +1,6 @@
 # Windows Server Core in a VM
 
-`win-core` (installed by home-manager from `scripts/win-core.sh`) manages a
+`win-core` (installed by home-manager from `scripts/win-core.py`) manages a
 Windows Server Core VM under `qemu:///system`, with no sudo. It relies on the
 `libvirtd`/`kvm` groups and polkit, which this laptop's configuration grants.
 
@@ -30,10 +30,12 @@ win-core create "$HOME/isos/Windows Server 2022 SERVER_EVAL_x64FRE.en-us.iso"
 # options: --name --memory --vcpus --disk-gib --dry-run
 ```
 
-This uploads the ISO into the `default` pool, packs the nixpkgs `virtio-win`
-driver tree into a second CD-ROM, and runs `virt-install` (UEFI, q35, 64 GiB
-qcow2). The install disk is SATA and the NIC e1000e on purpose: Windows Setup
-needs no third-party drivers.
+This uploads the ISO into the `default` pool, but only when the cached
+`win-core-install.iso` volume is missing or its size differs from the source
+ISO (a different ISO with the same byte size is wrongly reused). It packs the
+nixpkgs `virtio-win` driver tree into a second CD-ROM, and runs `virt-install`
+(UEFI, q35, 64 GiB qcow2). The install disk is SATA and the NIC e1000e on
+purpose: Windows Setup needs no third-party drivers.
 
 Then:
 
