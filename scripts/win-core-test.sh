@@ -31,10 +31,13 @@ case $cmd in
     fi
     ;;
   vol-info)
-    if [ -n "${VIRSH_VOL_INFO_FAIL:-}" ] && [ "${6:-}" = virtio-win.iso ]; then
-      exit 1
-    fi
-    exit 0 ;;
+    # win-core.qcow2 does not exist unless the scenario opts in; virtio-win.iso
+    # exists unless the scenario opts out.
+    case ${6:-} in
+      win-core.qcow2) [ -n "${VIRSH_VOL_QCOW2_EXISTS:-}" ] ;;
+      virtio-win.iso) [ -z "${VIRSH_VOL_INFO_FAIL:-}" ] ;;
+    esac
+    ;;
   dominfo) exit 1 ;;
   *) exit 0 ;;
 esac
@@ -155,18 +158,33 @@ grep -qx -- '--noautoconsole' "$WORK/calls-realcreate/virt-install.log" \
 assert_clean_forwarding "$WORK/calls-realcreate/virt-install.log"
 assert_path_count "$WORK/calls-realcreate/virt-install.log" "$WORK/pool/win-core-install.iso" 1
 assert_path_count "$WORK/calls-realcreate/virt-install.log" "$WORK/pool/virtio-win.iso" 1
-grep -qx -- 'vol=default/win-core.qcow2,size=64,format=qcow2,bus=sata' \
+grep -qx -- 'vol=default/win-core.qcow2,format=qcow2,bus=sata' \
   "$WORK/calls-realcreate/virt-install.log" \
   || { echo "FAIL: real create --disk is not the managed pool volume:"; grep -A1 -- '--disk' "$WORK/calls-realcreate/virt-install.log"; exit 1; }
+grep -q -- ',size=' "$WORK/calls-realcreate/virt-install.log" \
+  && { echo "FAIL: real create --disk still carries size=": grep -- '--disk' -A1 "$WORK/calls-realcreate/virt-install.log"; exit 1; }
+grep -q -- 'vol-create-as default win-core.qcow2 64G --format qcow2' "$WORK/calls-realcreate/virsh.log" \
+  || { echo "FAIL: disk volume not pre-created:"; cat "$WORK/calls-realcreate/virsh.log"; exit 1; }
+[ "$(grep -c -- 'vol-create-as default win-core.qcow2' "$WORK/calls-realcreate/virsh.log")" -eq 1 ] \
+  || { echo "FAIL: expected exactly one disk vol-create-as"; exit 1; }
 # The install ISO lives outside the pool, so it must be uploaded as a volume
 # before virt-install runs.
 grep -q -- 'vol-create-as default win-core-install.iso 5 --format raw' "$WORK/calls-realcreate/virsh.log" \
   || { echo "FAIL: install ISO not created as a pool volume:"; cat "$WORK/calls-realcreate/virsh.log"; exit 1; }
 grep -q -- 'vol-upload --pool default win-core-install.iso' "$WORK/calls-realcreate/virsh.log" \
   || { echo "FAIL: install ISO not uploaded:"; cat "$WORK/calls-realcreate/virsh.log"; exit 1; }
-echo "ok: create uploads the install ISO, passes both CD-ROMs without --print-xml"
+echo "ok: create pre-creates the disk volume and passes both CD-ROMs without --print-xml"
 
-# 5. dry run with no cached virtio-win.iso volume: xorriso packs a temp ISO
+# 5. real create with the disk volume already present: no second vol-create-as
+VIRSH_VOL_QCOW2_EXISTS=1 run volexists create "$WORK/server.iso"
+grep -q -- 'vol-create-as default win-core.qcow2' "$WORK/calls-volexists/virsh.log" \
+  && { echo "FAIL: re-created an existing disk volume:"; cat "$WORK/calls-volexists/virsh.log"; exit 1; }
+grep -qx -- 'vol=default/win-core.qcow2,format=qcow2,bus=sata' \
+  "$WORK/calls-volexists/virt-install.log" \
+  || { echo "FAIL: existing-volume create --disk is wrong"; exit 1; }
+echo "ok: existing disk volume is reused, not re-created"
+
+# 6. dry run with no cached virtio-win.iso volume: xorriso packs a temp ISO
 # that is removed even though the run prints XML and exits 0
 (
   export VIRSH_VOL_INFO_FAIL=1
@@ -185,7 +203,7 @@ compgen -G "$WORK/virtio-win.*.iso" > /dev/null \
   && { echo "FAIL: virtio-win.*.iso left in TMPDIR"; ls "$WORK"/virtio-win.*.iso; exit 1; }
 echo "ok: xorriso branch packs, prints XML, and cleans up the temp ISO"
 
-# 6. destroy: undefine --nvram without --remove-all-storage, disk deleted as a
+# 7. destroy: undefine --nvram without --remove-all-storage, disk deleted as a
 #    managed pool volume via vol-delete (rootless), wrong confirmation aborts
 #    before any undefine
 mkdir -p "$WORK/pool"

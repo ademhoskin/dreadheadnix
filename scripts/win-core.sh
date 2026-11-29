@@ -74,7 +74,7 @@ install_cmd() {
   if [ "$DRY_RUN" = 1 ]; then
     disk="path=$POOL_DIR/$NAME.qcow2,size=$DISK_GIB,format=qcow2,bus=sata"
   else
-    disk="vol=$POOL/$NAME.qcow2,size=$DISK_GIB,format=qcow2,bus=sata"
+    disk="vol=$POOL/$NAME.qcow2,format=qcow2,bus=sata"
   fi
   local -a args=(
     --connect "$URI"
@@ -160,6 +160,10 @@ cmd_create() {
       xorriso -as mkisofs -quiet -r -J -V virtio-win -o "$tmp" "$VIRTIO_WIN_DIR"
       vol_upload virtio-win.iso "$tmp"
     )
+  fi
+
+  if ! vol_exists "$NAME.qcow2"; then
+    virsh_c vol-create-as "$POOL" "$NAME.qcow2" "${DISK_GIB}G" --format qcow2
   fi
 
   install_cmd "$iso_path" "$virtio_iso"
