@@ -276,7 +276,7 @@ in
     awww
     (writeShellApplication {
       name = "wallpaper";
-      runtimeInputs = with pkgs; [ awww coreutils findutils ];
+      runtimeInputs = with pkgs; [ awww coreutils findutils mpvpaper ];
       text = builtins.readFile ../scripts/wallpaper.sh;
     })
     # Menus behind the bar's network, Bluetooth and power modules (and the
