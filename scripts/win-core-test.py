@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Hermetic regression tests for win-core.py.
 
-Fake virsh/virt-install/xorriso on PATH record their argv; nothing reaches a
-real libvirt daemon and no state is created.
+Fake virsh/virt-install/xorriso and the dev workflow's ssh/ssh-copy-id/
+sshfs/fusermount/tar on PATH record their argv; nothing reaches a real
+libvirt daemon, guest or network, and no state is created. The dev sync
+--watch loop is not covered here (it sleeps by design).
 """
 
 import json
@@ -39,6 +41,15 @@ def fake_header():
 
 
 FAKE_VIRSH = fake_header() + """
+if len(args) > 3 and args[2] == 'domifaddr':
+    if os.environ.get('VIRSH_NO_LEASE'):
+        print(' Name  MAC Address  Protocol  Address')
+        print(' ------------------------------------')
+    else:
+        print(' Name  MAC Address  Protocol  Address')
+        print(' ------------------------------------')
+        print(f" win-core 52:54:00:12:34:56 ipv4 {os.environ.get('VIRSH_LEASE_IP', '192.168.122.87')}/24")
+    sys.exit(0)
 cmd = args[2] if len(args) > 2 else ''
 if cmd in ('net-list', 'pool-list'):
     if '--name' in args:
@@ -76,6 +87,34 @@ sys.exit(0)
 
 FAKE_XORRISO = fake_header() + "\nsys.exit(0)\n"
 
+# fake ssh: probe (BatchMode) results come from SSH_KEY_OK; provisioning
+# decodes the EncodedCommand into CALLS/ps-script.txt; sync tees stdin.
+FAKE_SSH = fake_header() + """
+import base64
+if 'BatchMode=yes' in args:
+    sys.exit(0 if os.environ.get('SSH_KEY_OK') else 255)
+if 'powershell' in args and '-EncodedCommand' in args:
+    payload = args[args.index('-EncodedCommand') + 1]
+    with open(os.path.join(os.environ['CALLS'], 'ps-script.txt'), 'ab') as f:
+        f.write(base64.b64decode(payload))
+    sys.exit(int(os.environ.get('SSH_EXIT', '0')))
+if sys.stdin is not None and not sys.stdin.isatty():
+    with open(os.path.join(os.environ['CALLS'], 'ssh-stdin.bin'), 'wb') as f:
+        f.write(sys.stdin.buffer.read())
+sys.exit(int(os.environ.get('SSH_EXIT', '0')))
+"""
+
+FAKE_SSH_COPY_ID = fake_header() + "\nsys.exit(0)\n"
+
+FAKE_SSHFS = fake_header() + "\nsys.exit(int(os.environ.get('SSHFS_EXIT', '0')))\n"
+
+FAKE_FUSERMOUNT = fake_header() + "\nsys.exit(0)\n"
+
+FAKE_TAR = fake_header() + """
+sys.stdout.buffer.write(b'tarstream\\n')
+sys.exit(0)
+"""
+
 
 class WinCoreTest(unittest.TestCase):
     def setUp(self):
@@ -85,7 +124,13 @@ class WinCoreTest(unittest.TestCase):
         self.bin.mkdir()
         for name, src in (("virsh", FAKE_VIRSH),
                          ("virt-install", FAKE_VIRT_INSTALL),
-                         ("xorriso", FAKE_XORRISO)):
+                         ("xorriso", FAKE_XORRISO),
+                         ("ssh", FAKE_SSH),
+                         ("ssh-copy-id", FAKE_SSH_COPY_ID),
+                         ("sshfs", FAKE_SSHFS),
+                         ("fusermount3", FAKE_FUSERMOUNT),
+                         ("fusermount", FAKE_FUSERMOUNT),
+                         ("tar", FAKE_TAR)):
             path = self.bin / name
             path.write_text(src)
             path.chmod(0o755)
@@ -357,6 +402,139 @@ class WinCoreTest(unittest.TestCase):
         self.assertIn("aborted", res.stderr)
         self.assertFalse([c for c in self.tool_calls(calls, "virsh")
                           if c[2] == "undefine"])
+
+
+def decode_ps(calls):
+    # the fake ssh already base64-decoded the payload; what is left is
+    # the raw UTF-16LE PowerShell script
+    log = calls / "ps-script.txt"
+    return log.read_bytes().decode("utf-16-le") if log.exists() else ""
+
+
+class WinCoreDevTest(WinCoreTest):
+    """Hermetic `win-core dev` coverage (watch loop excepted)."""
+
+    def with_env(self, calls, *args, **env):
+        old = {k: os.environ.get(k) for k in env}
+        os.environ.update(env)
+        try:
+            return self.run_cmd(calls, *args)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_dev_help_touches_nothing(self):
+        calls = self.scenario("devhelp")
+        res = self.run_cmd(calls, "dev", "--help")
+        self.assertEqual(res.returncode, 0)
+        self.assertIn("win-core dev bootstrap", res.stdout)
+        self.assertFalse([c for c in self.all_calls(calls) if c[0] != "virsh"] or
+                          any("domifaddr" in a for _, a in self.all_calls(calls)))
+
+    def test_dev_bootstrap_with_key_skips_copy_id(self):
+        calls = self.scenario("devkey")
+        res = self.with_env(calls, "dev", "bootstrap",
+                            "--toolchains", "git,rg", SSH_KEY_OK="1")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("target: Administrator@192.168.122.87", res.stdout)
+        self.assertFalse((calls / "ssh-copy-id.log").exists())
+        script = decode_ps(calls)
+        self.assertIn("irm get.scoop.sh | iex", script)
+        self.assertIn("scoop install git ripgrep", script)
+        self.assertIn("LongPathsEnabled", script)
+        ssh_calls = self.tool_calls(calls, "ssh")
+        self.assertEqual(len(ssh_calls), 2)  # BatchMode probe + provisioning
+        provisioning = ssh_calls[1]
+        self.assertEqual(provisioning[1:6],
+                         ["powershell", "-NoProfile", "-ExecutionPolicy",
+                          "Bypass", "-EncodedCommand"])
+
+    def test_dev_bootstrap_without_key_runs_copy_id_once(self):
+        calls = self.scenario("devnokey")
+        res = self.with_env(calls, "dev", "bootstrap")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("ssh-copy-id (interactive", res.stdout)
+        copy_ids = self.tool_calls(calls, "ssh-copy-id")
+        self.assertEqual(copy_ids, [["Administrator@192.168.122.87"]])
+        script = decode_ps(calls)
+        installs = next(l for l in script.splitlines()
+                        if l.startswith("scoop install"))
+        for pkg in ("git", "ripgrep", "fd", "fzf", "nodejs", "python",
+                    "rustup"):
+            self.assertIn(pkg, installs.split())
+            self.assertIn(f"'{pkg}'", script)
+
+    def test_dev_bootstrap_unknown_toolchain(self):
+        calls = self.scenario("devbadtool")
+        res = self.with_env(calls, "dev", "bootstrap", "--toolchains", "git,weird")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("unknown toolchains", res.stderr)
+        self.assertFalse((calls / "ssh.log").exists())
+
+    def test_dev_bootstrap_no_lease(self):
+        calls = self.scenario("devnolease")
+        res = self.with_env(calls, "dev", "bootstrap", VIRSH_NO_LEASE="1")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("no lease for 'win-core'", res.stderr)
+        self.assertFalse((calls / "ssh.log").exists())
+
+    def test_dev_mount(self):
+        calls = self.scenario("devmount")
+        res = self.run_cmd(calls, "dev", "mount")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        expected = ["-o", "reconnect,ServerAliveInterval=15,ServerAliveCountMax=3",
+                    "Administrator@192.168.122.87:/C:/dev",
+                    str(self.work / "home" / "mnt" / "dev")]
+        self.assertEqual(self.argv(calls, "sshfs"), expected)
+        self.assertTrue((self.work / "home" / "mnt" / "dev").is_dir())
+        self.assertIn(str(self.work / "home" / "mnt" / "dev"), res.stdout)
+
+    def test_dev_mount_refuses_existing_mountpoint(self):
+        calls = self.scenario("devmountrefuse")
+        res = self.run_cmd(calls, "dev", "mount", "--mountpoint", "/")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("already a mountpoint", res.stderr)
+        self.assertFalse((calls / "sshfs.log").exists())
+
+    def test_dev_umount(self):
+        calls = self.scenario("devumount")
+        res = self.run_cmd(calls, "dev", "umount", "--mountpoint",
+                           str(self.work / "home" / "mnt" / "dev"))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        # fuse3's fusermount3 is preferred over the fuse2 binary
+        self.assertEqual(self.argv(calls, "fusermount3"),
+                         ["-u", str(self.work / "home" / "mnt" / "dev")])
+        self.assertFalse((calls / "fusermount.log").exists())
+
+    def test_dev_sync_pipes_tar_and_creates_dest(self):
+        src = self.work / "repo"
+        (src / "nested").mkdir(parents=True)
+        (src / "nested" / "main.c").write_text("int main(){}\n")
+        calls = self.scenario("devsync")
+        res = self.run_cmd(calls, "dev", "sync", str(src))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(self.argv(calls, "tar"),
+                         ["-C", str(src), "-cf", "-", "."])
+        self.assertIn("synced", res.stdout)
+        ssh_calls = self.tool_calls(calls, "ssh")
+        self.assertIn(["Administrator@192.168.122.87",
+                       "tar -xf - -C C:/dev/repo"], ssh_calls)
+        script = decode_ps(calls)
+        self.assertIn("New-Item -ItemType Directory -Force -Path 'C:/dev/repo'",
+                       script)
+        self.assertEqual((calls / "ssh-stdin.bin").read_bytes(), b"tarstream\n")
+
+    def test_dev_exec_sets_cwd_and_propagates_exit(self):
+        calls = self.scenario("devexec")
+        res = self.with_env(calls, "dev", "exec", "--cwd", "C:/dev/repo",
+                            "--", "git", "status", SSH_EXIT="7")
+        self.assertEqual(res.returncode, 7, res.stderr)
+        script = decode_ps(calls)
+        self.assertIn("Set-Location -LiteralPath 'C:/dev/repo'", script)
+        self.assertIn("& 'git' 'status'", script)
 
 
 if __name__ == "__main__":

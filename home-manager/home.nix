@@ -421,7 +421,10 @@ in {
         virt-manager
         virt-viewer
         xorriso
-        openssh
+        openssh          # ssh + ssh-copy-id for `dev bootstrap`
+        sshfs            # `dev mount`
+        fuse3            # `dev umount` (fusermount3, also in sshfs's runtime)
+        gnutar           # `dev sync` streams tar over ssh
       ];
       text = ''
         exec ${pkgs.python3}/bin/python3 ${pkgs.writeText "win-core.py"

@@ -5,11 +5,13 @@ The install disk/NIC stay SATA/e1000e so Windows Setup needs no drivers.
 @virtioWin@ is substituted with the virtio-win store path at build time.
 """
 
+import base64
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -20,6 +22,7 @@ POOL_DIR = os.environ.get("WIN_CORE_POOL_DIR", "/var/lib/libvirt/images").rstrip
 KVM_DEV = os.environ.get("WIN_CORE_KVM_DEV", "/dev/kvm")
 VIRTIO_WIN_DIR = os.environ.get("WIN_CORE_VIRTIO_WIN", "@virtioWin@")
 NAME = os.environ.get("WIN_CORE_NAME", "win-core")
+SSH_USER = os.environ.get("WIN_CORE_SSH_USER", "Administrator")
 MEMORY = 8192
 VCPUS = 4
 DISK_GIB = 64
@@ -37,6 +40,29 @@ USAGE = """win-core - rootless Windows Server Core VM on qemu:///system
   win-core ip
   win-core ssh
   win-core snapshot [name]
+
+  win-core dev bootstrap [--toolchains git,rg,fd,fzf,node,python,rust]
+                        [--user USER]
+  win-core dev mount [--source C:/dev] [--mountpoint DIR]
+  win-core dev umount [--mountpoint DIR]
+  win-core dev sync SRC [--dest C:/dev/<basename>] [--watch]
+  win-core dev exec [--cwd C:/dev/<basename>] -- CMD...
+
+Environment: WIN_CORE_NAME, WIN_CORE_SSH_USER override the domain and the
+SSH login user (default Administrator).
+"""
+
+DEV_USAGE = """win-core dev - host-side dev workflow for the guest
+
+  win-core dev bootstrap [--toolchains git,rg,fd,fzf,node,python,rust]
+                         [--user USER]
+  win-core dev mount [--source C:/dev] [--mountpoint DIR]
+  win-core dev umount [--mountpoint DIR]
+  win-core dev sync SRC [--dest C:/dev/<basename>] [--watch]
+  win-core dev exec [--cwd C:/dev/<basename>] -- CMD...
+
+The guest is disposable compute: the editor and repo stay on the host, and
+commands reach the guest over SSH at <user>@<lease ip>.
 """
 
 
@@ -241,19 +267,6 @@ def cmd_create(argv):
     print("  after install: win-core ps, then win-core ssh / win-core vnc")
 
 
-def domain_ip():
-    out = virsh("domifaddr", "--source", "lease", NAME, check=False,
-                capture=True).stdout
-    for line in out.splitlines()[2:]:
-        cols = line.split()
-        if len(cols) >= 4:
-            ip = cols[3].split("/")[0]
-            if ip:
-                print(ip)
-                return
-    die(f"no lease for '{NAME}'; is it running and networked?")
-
-
 PS_TEXT = """Post-install PowerShell (run as Administrator on the guest):
 
   Set-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name fDenyTSConnections -Value 0
@@ -285,6 +298,310 @@ That installs all virtio drivers plus the QEMU guest agent. The install
 disk (SATA) and NIC (e1000e) work without them; switching to virtio
 disk/NIC afterwards is optional (edit the domain XML with virsh).
 """
+
+
+def lease_ip():
+    """DHCP lease IPv4 of the domain, or None when virsh reports none."""
+    out = virsh("domifaddr", "--source", "lease", NAME, check=False,
+                capture=True).stdout
+    for line in out.splitlines()[2:]:
+        cols = line.split()
+        if len(cols) >= 4 and cols[3].split("/")[0]:
+            return cols[3].split("/")[0]
+    return None
+
+
+def domain_ip():
+    ip = lease_ip()
+    if not ip:
+        die(f"no lease for '{NAME}'; is it running and networked?")
+    print(ip)
+
+
+def ps_encode(script):
+    """PowerShell EncodedCommand payload: base64 of the script in UTF-16LE."""
+    return base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+
+
+def ps_quote(text):
+    return "'" + text.replace("'", "''") + "'"
+
+
+def ps_run(ip, script):
+    """Run a PowerShell script on the guest; surface stderr, propagate rc."""
+    return run(["ssh", f"{SSH_USER}@{ip}", "powershell", "-NoProfile",
+                "-ExecutionPolicy", "Bypass", "-EncodedCommand",
+                ps_encode(script)], capture=True)
+
+
+def dev_target():
+    """Resolve and announce the guest SSH target; dies when there is no lease."""
+    ip = lease_ip()
+    if not ip:
+        die(f"no lease for '{NAME}'; is it running and networked?")
+    print(f"target: {SSH_USER}@{ip}")
+    return ip
+
+
+def ssh_ok(ip):
+    return subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+         f"{SSH_USER}@{ip}", "true"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+BOOTSTRAP_TOOLS = {
+    "git": "git",
+    "rg": "ripgrep",
+    "fd": "fd",
+    "fzf": "fzf",
+    "node": "nodejs",
+    "python": "python",
+    "rust": "rustup",
+}
+
+
+def ps_bootstrap(packages):
+    installs = " ".join(packages)
+    names = ",".join(ps_quote(p) for p in packages)
+    return rf"""$ErrorActionPreference = 'Stop'
+Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {{
+    irm get.scoop.sh | iex
+}}
+scoop install {installs}
+foreach ($t in @({names})) {{
+    & $t --version
+}}
+"""
+
+
+def dev_bootstrap(argv):
+    global SSH_USER
+    toolchains = set(BOOTSTRAP_TOOLS)
+    it = iter(argv)
+    for opt in it:
+        if opt == "--help":
+            print(DEV_USAGE, end="")
+            return
+        if opt == "--toolchains":
+            value = next(it, None)
+            if not value:
+                die("--toolchains needs a comma-separated list")
+            toolchains = {t.strip() for t in value.split(",") if t.strip()}
+        elif opt == "--user":
+            value = next(it, None)
+            if not value:
+                die("--user needs a name")
+            SSH_USER = value
+        elif opt.startswith("-"):
+            die(f"unknown option {opt}")
+    unknown = toolchains - set(BOOTSTRAP_TOOLS)
+    if unknown:
+        die(f"unknown toolchains: {','.join(sorted(unknown))}; "
+            f"choose from {','.join(sorted(BOOTSTRAP_TOOLS))}")
+    packages = [BOOTSTRAP_TOOLS[t] for t in sorted(toolchains)]
+    ip = dev_target()
+    if not ssh_ok(ip):
+        # needs the operator's password/key passphrase, so it inherits the tty
+        print("no working SSH key yet; running ssh-copy-id (interactive, "
+              "enter the guest password when asked)")
+        run(["ssh-copy-id", f"{SSH_USER}@{ip}"], capture=False)
+    print("provisioning over SSH...")
+    ps_run(ip, ps_bootstrap(packages))
+    print(f"bootstrap done: {SSH_USER}@{ip}")
+
+
+def default_mountpoint(source):
+    name = source.rstrip("/").split("/")[-1].replace(":", "") or "dev"
+    return Path.home() / "mnt" / name
+
+
+def dev_mount(argv):
+    source = "C:/dev"
+    mountpoint = None
+    it = iter(argv)
+    for opt in it:
+        if opt == "--help":
+            print(DEV_USAGE, end="")
+            return
+        if opt == "--source":
+            source = next(it, None)
+            if not source:
+                die("--source needs a path")
+        elif opt == "--mountpoint":
+            mountpoint = next(it, None)
+            if not mountpoint:
+                die("--mountpoint needs a path")
+        elif opt.startswith("-"):
+            die(f"unknown option {opt}")
+    mountpoint = Path(mountpoint) if mountpoint else default_mountpoint(source)
+    if os.path.ismount(mountpoint):
+        die(f"{mountpoint} is already a mountpoint")
+    ip = dev_target()
+    mountpoint.mkdir(parents=True, exist_ok=True)
+    run(["sshfs", "-o", "reconnect,ServerAliveInterval=15,ServerAliveCountMax=3",
+         f"{SSH_USER}@{ip}:/{source}", str(mountpoint)], capture=True)
+    print(mountpoint)
+
+
+def dev_umount(argv):
+    mountpoint = None
+    it = iter(argv)
+    for opt in it:
+        if opt == "--help":
+            print(DEV_USAGE, end="")
+            return
+        if opt == "--mountpoint":
+            mountpoint = next(it, None)
+            if not mountpoint:
+                die("--mountpoint needs a path")
+        elif opt.startswith("-"):
+            die(f"unknown option {opt}")
+    mountpoint = Path(mountpoint) if mountpoint else Path.home() / "mnt"
+    # sshfs 3.x unmounts via fuse3's fusermount3; plain fusermount is fuse2
+    fusermount = shutil.which("fusermount3") or shutil.which("fusermount")
+    if fusermount is None:
+        die("no fusermount3/fusermount (sshfs/FUSE not available on this host)")
+    run([fusermount, "-u", str(mountpoint)], capture=False)
+    print(f"unmounted {mountpoint}")
+
+
+def tree_sigmas(src):
+    """Cheap change signature of a tree: (path, mtime, size) for each file."""
+    sig = []
+    for root, _, files in os.walk(src):
+        for f in files:
+            p = Path(root) / f
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            sig.append((str(p), st.st_mtime_ns, st.st_size))
+    return sig
+
+
+def dev_sync_once(ip, src, dest):
+    ps_run(ip, f"New-Item -ItemType Directory -Force -Path {ps_quote(dest)} | Out-Null")
+    tar = subprocess.Popen(["tar", "-C", str(src), "-cf", "-", "."],
+                           stdout=subprocess.PIPE)
+    try:
+        ssh = subprocess.run(
+            ["ssh", f"{SSH_USER}@{ip}",
+             f"tar -xf - -C {dest}"],
+            stdin=tar.stdout, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True)
+    finally:
+        tar.stdout.close()
+        tar_rc = tar.wait()
+    if tar_rc != 0 or ssh.returncode != 0:
+        if ssh.stderr:
+            sys.stderr.write(ssh.stderr)
+        raise SystemExit(ssh.returncode or tar_rc)
+    print(f"synced {src} -> {SSH_USER}@{ip}:{dest}")
+
+
+def dev_sync(argv):
+    src = None
+    dest = None
+    watch = False
+    it = iter(argv)
+    for opt in it:
+        if opt == "--help":
+            print(DEV_USAGE, end="")
+            return
+        if opt == "--dest":
+            dest = next(it, None)
+            if not dest:
+                die("--dest needs a path")
+        elif opt == "--watch":
+            watch = True
+        elif opt.startswith("-"):
+            die(f"unknown option {opt}")
+        elif src is None:
+            src = opt
+        else:
+            die(f"unexpected argument {opt}")
+    if src is None:
+        die("usage: win-core dev sync SRC [--dest PATH] [--watch]")
+    src = Path(src)
+    if not src.is_dir():
+        die(f"not a directory: {src}")
+    dest = dest or f"C:/dev/{src.resolve().name}"
+    ip = dev_target()
+    if not watch:
+        dev_sync_once(ip, src, dest)
+        return
+    print(f"watching {src}; Ctrl-C to stop")
+    sigmas = tree_sigmas(src)
+    dev_sync_once(ip, src, dest)
+    try:
+        while True:
+            time.sleep(2)
+            fresh = tree_sigmas(src)
+            if fresh == sigmas:
+                continue
+            sigmas = fresh
+            try:
+                dev_sync_once(ip, src, dest)
+            except SystemExit:
+                print("sync failed (SSH hiccup?); retrying on next change")
+    except KeyboardInterrupt:
+        print("\nstopped")
+
+
+def dev_exec(argv):
+    cwd = None
+    cmd = []
+    it = iter(argv)
+    for opt in it:
+        if opt == "--help":
+            print(DEV_USAGE, end="")
+            return
+        if opt == "--cwd":
+            cwd = next(it, None)
+            if not cwd:
+                die("--cwd needs a path")
+        elif opt == "--":
+            cmd = list(it)
+            break
+        elif opt.startswith("-"):
+            die(f"unknown option {opt}")
+        else:
+            cmd.append(opt)
+    if not cmd:
+        die("usage: win-core dev exec [--cwd PATH] -- CMD...")
+    cwd = cwd or f"C:/dev/{Path.cwd().name}"
+    lines = [f"Set-Location -LiteralPath {ps_quote(cwd)}",
+             "& " + " ".join(ps_quote(a) for a in cmd)]
+    ip = dev_target()
+    proc = subprocess.run(
+        ["ssh", f"{SSH_USER}@{ip}", "powershell", "-NoProfile",
+         "-ExecutionPolicy", "Bypass", "-EncodedCommand",
+         ps_encode("\n".join(lines) + "\n")])
+    raise SystemExit(proc.returncode)
+
+
+def cmd_dev(argv):
+    if not argv or argv[0] in ("help", "-h", "--help"):
+        print(DEV_USAGE, end="")
+        return
+    sub = argv[0]
+    rest = argv[1:]
+    if sub == "bootstrap":
+        dev_bootstrap(rest)
+    elif sub == "mount":
+        dev_mount(rest)
+    elif sub == "umount":
+        dev_umount(rest)
+    elif sub == "sync":
+        dev_sync(rest)
+    elif sub == "exec":
+        dev_exec(rest)
+    else:
+        print(DEV_USAGE, file=sys.stderr, end="")
+        raise SystemExit(2)
 
 
 def cmd_destroy():
@@ -324,6 +641,8 @@ def main(argv):
         virsh("console", NAME, capture=False)
     elif cmd == "ip":
         domain_ip()
+    elif cmd == "dev":
+        cmd_dev(argv[2:])
     elif cmd == "ssh":
         # capture the IP without printing it, like $(domain_ip)
         out = virsh("domifaddr", "--source", "lease", NAME, check=False).stdout

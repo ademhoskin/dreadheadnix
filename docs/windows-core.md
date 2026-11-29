@@ -70,6 +70,41 @@ RDP with the installed `xfreerdp`:
 xfreerdp /v:$(win-core ip) /u:Administrator /dynamic-resolution
 ```
 
+## Dev workflow
+
+The guest is disposable compute: Neovim and the repo stay on the host, the
+guest just builds and runs. `win-core dev` subcommands reach it over SSH at
+`<user>@<lease ip>` (`WIN_CORE_SSH_USER` overrides the login user, default
+`Administrator`).
+
+```sh
+win-core dev bootstrap [--toolchains git,rg,fd,fzf,node,python,rust]
+```
+
+Resolves the lease IP, runs `ssh-copy-id` once if key auth does not work
+yet (interactive, enter the guest password), then provisions over SSH:
+long paths on, Scoop installed per-user, and the selected toolchains
+(`git ripgrep fd fzf nodejs python rustup`) installed and version-printed.
+
+Two ways to work from the host editor:
+
+```sh
+win-core dev mount  # sshfs the guest's C:/dev to ~/mnt/dev
+win-core dev umount
+win-core dev sync . --watch  # stream tar over ssh on each change
+win-core dev exec --cwd C:/dev/<basename> -- git status
+```
+
+`exec` runs the command in the guest via PowerShell with the tty inherited
+and the exit code propagated, so `win-core dev exec -- make test` works as
+expected. The `--watch` polling loop is untested; prefer `mount`.
+
+The cattle-VM pattern: `win-core dev bootstrap`, then `win-core snapshot
+provisioned-base` right after; destroy and recreate the domain per task and
+re-run bootstrap (or revert the snapshot) instead of debugging a dirty VM.
+The same-byte-size ISO reuse caveat in "Create and install" is unrelated to
+this workflow.
+
 ## virtio drivers
 
 The second CD-ROM is the virtio-win ISO. In the guest, run
