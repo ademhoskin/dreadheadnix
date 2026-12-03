@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# wofi menus for the desktop bar: power, Wi-Fi, Bluetooth. The Bluetooth menu
-# can scan for and pair a new device, not just toggle the adapter or reconnect
-# a paired one.
+# wofi menus for the desktop bar: power, Wi-Fi, Bluetooth, volume and
+# brightness. The Bluetooth menu can scan for and pair a new device, not just
+# toggle the adapter or reconnect a paired one.
 #
 # Installed as `sysmenu` by nixos/configuration.nix, which also supplies wofi,
 # nmcli, bluetoothctl, hyprctl and kitty on PATH. Each subcommand lists
@@ -16,12 +16,14 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-usage: sysmenu <power|wifi|bluetooth>
+usage: sysmenu <power|wifi|bluetooth|volume|brightness>
 
   power      suspend, log out of Hyprland, reboot or shut down
   wifi       connect to a visible network, or open nmcli's prompt
   bluetooth  scan for and pair a device, toggle the adapter, or
              connect/disconnect a paired device
+  volume     mute the speakers or microphone, or set a volume preset
+  brightness set a screen brightness preset
 EOF
 }
 
@@ -31,6 +33,13 @@ pick() {
   local prompt=$1
   shift
   printf '%s\n' "$@" | wofi --dmenu --prompt "$prompt" --width 380 --lines 12 || true
+}
+
+# The preset menus list far more rows than the short ones.
+pick_tall() {
+  local prompt=$1
+  shift
+  printf '%s\n' "$@" | wofi --dmenu --prompt "$prompt" --width 380 --lines 16 || true
 }
 
 power() {
@@ -156,10 +165,58 @@ bluetooth() {
   esac
 }
 
+# Presets replace the scroll wheel in tablet mode. 150% is the cap the bar
+# scrolls to, and the one these quiet speakers need.
+volume() {
+  local choice sink_toggle source_toggle n
+  local -a choices
+
+  if wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -q '\[MUTED\]'; then
+    sink_toggle="Unmute"
+  else
+    sink_toggle="Mute"
+  fi
+  if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q '\[MUTED\]'; then
+    source_toggle="Mic unmute"
+  else
+    source_toggle="Mic mute"
+  fi
+
+  choices=("$sink_toggle" "$source_toggle")
+  for n in {0..100..10} 110 120 130 140 150; do
+    choices+=("$n%")
+  done
+
+  choice=$(pick_tall "Volume" "${choices[@]}")
+  case $choice in
+    Mute | Unmute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    "Mic mute" | "Mic unmute") wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    *%) wpctl set-volume @DEFAULT_AUDIO_SINK@ "$choice" ;;
+  esac
+}
+
+brightness() {
+  local choice n
+  local -a choices
+
+  for n in {0..100..10}; do
+    choices+=("$n%")
+  done
+  choices+=("Max")
+
+  choice=$(pick_tall "Brightness" "${choices[@]}")
+  case $choice in
+    Max) brightnessctl -d intel_backlight set 100% ;;
+    *%) brightnessctl -d intel_backlight set "$choice" ;;
+  esac
+}
+
 case ${1:-} in
   power) power ;;
   wifi) wifi ;;
   bluetooth) bluetooth ;;
+  volume) volume ;;
+  brightness) brightness ;;
   -h | --help | "") usage ;;
   *)
     echo "sysmenu: unknown mode '$1'" >&2
