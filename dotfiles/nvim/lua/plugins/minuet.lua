@@ -1,23 +1,35 @@
--- OpenRouter AI completion via Minuet.
--- Uses $OPENROUTER_API_KEY, else reads /run/secrets/openrouter_api_key
--- directly (sops-nix; see home-manager/home.nix).
-local key_file = "/run/secrets/openrouter_api_key"
+-- DeepSeek AI completion via Minuet, on the direct API key.
+-- Uses $DEEPSEEK_API_KEY, else /run/secrets/deepseek_api_key (sops-nix; see
+-- home-manager/home.nix), else the key jcode already stores in its config dir.
+local secret_file = "/run/secrets/deepseek_api_key"
+local jcode_env_file = vim.fn.expand("~/.config/jcode/deepseek.env")
 
 ---@return string?
-local function openrouter_api_key()
-  local env = vim.env.OPENROUTER_API_KEY
-  if env and env ~= "" then
-    return env
-  end
-  if vim.fn.filereadable(key_file) == 0 then
+local function read_key(path)
+  if vim.fn.filereadable(path) == 0 then
     return nil
   end
-  local ok, lines = pcall(vim.fn.readfile, key_file)
+  local ok, lines = pcall(vim.fn.readfile, path)
   if not ok then
     return nil
   end
-  local key = vim.trim(lines[1] or "")
-  return key ~= "" and key or nil
+  for _, line in ipairs(lines) do
+    local key = vim.trim((line:gsub("^DEEPSEEK_API_KEY=", "")))
+    if key ~= "" and key ~= line then
+      return key
+    end
+  end
+  local first = vim.trim(lines[1] or "")
+  return first ~= "" and first or nil
+end
+
+---@return string?
+local function deepseek_api_key()
+  local env = vim.env.DEEPSEEK_API_KEY
+  if env and env ~= "" then
+    return env
+  end
+  return read_key(secret_file) or read_key(jcode_env_file)
 end
 
 return {
@@ -29,17 +41,18 @@ return {
       provider = "openai_compatible",
       provider_options = {
         openai_compatible = {
-          name = "Openrouter",
-          api_key = openrouter_api_key,
-          model = "deepseek/deepseek-v4.1-flash-1017",
-          end_point = "https://openrouter.ai/api/v1/chat/completions",
+          name = "DeepSeek",
+          api_key = deepseek_api_key,
+          model = "deepseek-flash",
+          end_point = "https://api.deepseek.com/v1/chat/completions",
           stream = true,
           optional = {
             max_tokens = 256,
-            top_p = 0.9,
-            provider = { sort = "throughput" },
-            -- V4.1 Flash thinks by default; that costs first-token latency.
-            reasoning = { effort = "none" },
+            -- Thinking mode fixes top_p to the 0.95-1.0 range for deepseek-flash.
+            top_p = 0.95,
+            -- Flash thinks at high effort by default; autocomplete wants low.
+            reasoning_effort = "low",
+            thinking = { type = "enabled" },
           },
         },
       },
