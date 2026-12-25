@@ -110,7 +110,7 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `nixos/disko.nix` | Disk layout: GPT, 1 GiB ESP, Btrfs with `@root`/`@home`/`@nix`/`@log` |
 | `nixos/tablet.nix` | 2-in-1 support: accelerometer rotation + on-screen keyboard |
 | `nixos/installer.nix` | The custom ISO: bakes the repo in at `/etc/dreadheadnix` |
-| `home-manager/home.nix` | Shell, git, nushell/starship, Neovim, jcode, dev toolchain |
+| `home-manager/home.nix` | Shell (bash), git, starship, Neovim, jcode, dev toolchain |
 | `pkgs/jcode.nix` | Pinned jcode release binary, patched for NixOS |
 | `pkgs/tmux.nix` | tmux from master, over nixpkgs' 3.8, so pane images work |
 | `pkgs/sddm-dark-modern.nix` | sddm-astronaut with the Dark Modern palette and generated wallpaper, as the greeter theme |
@@ -121,7 +121,7 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `scripts/flash-usb.sh` | Downloads the published ISO, verifies it, writes it to a USB |
 | `scripts/wallpaper.sh` | Installed as `wallpaper`: apply/list/randomise/restore the desktop image |
 | `scripts/sysmenu.sh` | Installed as `sysmenu`: wofi menus for power, Wi-Fi and Bluetooth |
-| `dotfiles/` | Hyprland, waybar, wofi, kitty, tmux, btop, sddm, nvim, wallpaper art, agent rules, jcode skills (nushell and starship config live in `home.nix`) |
+| `dotfiles/` | Hyprland, waybar, wofi, kitty, tmux, btop, sddm, nvim, wallpaper art, agent rules, jcode skills (bash and starship config live in `home.nix`) |
 | `.github/workflows/iso.yml` | Builds and uploads the ISO |
 
 ## Dev shell
@@ -287,7 +287,7 @@ This repo is **private**, but nothing secret goes in it in plaintext anyway.
 
   sops-nix decrypts it at activation and the values appear at
   `/run/secrets/<name>` (`deepseek_api_key`, `openrouter_api_key`,
-  `anthropic_auth_token`). Nushell reads them at shell
+  `anthropic_auth_token`). Bash reads them at shell
   start; nothing is baked into the world-readable store.
 
   A switch or boot with secrets enabled needs the age key present at

@@ -113,14 +113,12 @@ in
   time.timeZone = "America/New_York";
 
   # --- User ---
-  # bash stays installed for POSIX scripts; nushell is the interactive shell.
-  environment.shells = with pkgs; [ bash nushell ];
-  users.defaultUserShell = pkgs.nushell;
+  environment.shells = with pkgs; [ bashInteractive ];
 
   users.users.dreadheadcoder = {
     isNormalUser = true;
     description = "Adem Hoskin";
-    shell = pkgs.nushell;
+    shell = pkgs.bashInteractive;
     extraGroups = [
       "wheel"
       "networkmanager"

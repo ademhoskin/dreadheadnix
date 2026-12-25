@@ -17,7 +17,6 @@ with pkgs; [
   lazygit
   gh
   just
-  nushell
 
   # C / C++
   clang

@@ -43,117 +43,105 @@ in {
     };
   };
 
-  # --- Shell: nushell ---
+  # --- Shell: bash ---
   #
-  # bash remains installed for POSIX scripts; this is the interactive shell.
-  # Nushell's structured `ls`/`cat` are deliberately not aliased: they are the
-  # reason to use nushell, and shadowing them would lose the typed output.
-  programs.nushell = {
+  # Plain bash with no framework: login and interactive shell. Aliases, history
+  # and vi editing live here; env and helper functions live in bashrcExtra.
+  programs.bash = {
     enable = true;
-    # stateVersion 26.05 predates the 26.11 default, so opt in explicitly or
-    # home.sessionVariables (EDITOR, BAT_THEME) never reach the shell.
-    loadSessionVariables = true;
-
-    settings = {
-      show_banner = false;
-      edit_mode = "vi";
-      history = {
-        max_size = 5000;
-        file_format = "sqlite";
-        sync_on_enter = true;
-      };
-    };
 
     shellAliases = {
       ll = "eza -lh --icons --git --group-directories-first";
       la = "eza -lah --icons --git --group-directories-first";
       tree = "eza --tree --icons";
       top = "btop";
-      jq = "^jq -C";
+      jq = "jq -C";
 
-      # The paged, fully decorated file reader. nushell's own `cat` is left
-      # alone so it keeps returning structured values.
+      # Paged, decorated file reader; `cat` itself stays unaliased.
       catp = "bat";
     };
 
-    extraEnv = ''
-      $env.DREADHEADNIX = if ($env.DREADHEADNIX? | is-empty) { "/etc/dreadheadnix" } else { $env.DREADHEADNIX }
-      $env.CC = "clang"
-      $env.CXX = "clang++"
+    historySize = 5000;
+    historyFileSize = 5000;
+    historyControl = [ "ignoreboth" ];
 
-      # API credentials come from sops-nix, which decrypts secrets/secrets.yaml
-      # into /run/secrets at activation; never fall back to a plaintext file.
-      # The guards keep a host without secrets (CI, or before bootstrap) booting.
-
-      # Secrets need the age key restored before the first switch, and the `keys`
-      # group is fixed at login: log out and back in, or run `newgrp keys`.
-      # Later value changes only need a new shell.
-      if ("/run/secrets/deepseek_api_key" | path exists) { $env.DEEPSEEK_API_KEY = (open --raw /run/secrets/deepseek_api_key | str trim) }
-      if ("/run/secrets/openrouter_api_key" | path exists) { $env.OPENROUTER_API_KEY = (open --raw /run/secrets/openrouter_api_key | str trim) }
-      if ("/run/secrets/anthropic_auth_token" | path exists) { $env.ANTHROPIC_AUTH_TOKEN = (open --raw /run/secrets/anthropic_auth_token | str trim) }
+    # Vi-style line editing in interactive shells only.
+    initExtra = ''
+      set -o vi
     '';
 
-    extraConfig = ''
-      # fzf + ripgrep — fuzzy search code and open in $EDITOR at the hit line.
-      # fzf strips the ANSI codes rg emits, so the split sees plain path:line.
-      def frg [...args: string] {
-        let picked = (
-          ^rg --line-number --no-heading --color=always ...$args
-          | ^fzf --ansi --delimiter : --preview 'bat --color=always --highlight-line {2} {1}'
-          | complete
-        )
-        if ($picked.stdout | is-empty) { return }
-        let parts = ($picked.stdout | str trim | split row -n 3 ":")
-        run-external $env.EDITOR $"+($parts.1)" $parts.0
+    # Sourced by ~/.bashrc even in non-interactive shells, so scripts see the
+    # environment and helpers too.
+    bashrcExtra = ''
+      DREADHEADNIX="''${DREADHEADNIX:-/etc/dreadheadnix}"
+      export DREADHEADNIX
+      export CC=clang CXX=clang++
+
+      # sops-nix decrypts secrets into /run/secrets at activation; never fall
+      # back to plaintext. Guards keep a host without secrets booting. Later
+      # changes need a new shell; key group membership needs a new login.
+      if [ -r /run/secrets/deepseek_api_key ]; then
+        DEEPSEEK_API_KEY=$(< /run/secrets/deepseek_api_key)
+        export DEEPSEEK_API_KEY
+      fi
+      if [ -r /run/secrets/openrouter_api_key ]; then
+        OPENROUTER_API_KEY=$(< /run/secrets/openrouter_api_key)
+        export OPENROUTER_API_KEY
+      fi
+      if [ -r /run/secrets/anthropic_auth_token ]; then
+        ANTHROPIC_AUTH_TOKEN=$(< /run/secrets/anthropic_auth_token)
+        export ANTHROPIC_AUTH_TOKEN
+      fi
+
+      # fzf + ripgrep: search, preview with bat, open the hit in $EDITOR.
+      frg() {
+        local picked line file
+        picked=$(rg --line-number --no-heading --color=always "$@" |
+          fzf --ansi --delimiter : --preview 'bat --color=always --highlight-line {2} {1}') || return 0
+        [ -n "$picked" ] || return 0
+        file=''${picked%%:*}
+        line=''${picked#*:}
+        line=''${line%%:*}
+        "''${EDITOR:-nvim}" "+$line" "$file"
       }
 
-      # Open a file at the first section heading matching a fixed string, and
-      # highlight that line:  bs docs/toolchain.md Languages
-      # bat has no +N convention; the line range (-r N:) is what starts output
-      # at a line. enumerate is 0-based, so add 1 for the file line number.
-      def bs [file?: path, ...heading: string] {
-        if ($file == null or ($heading | is-empty)) {
-          if $nu.is-interactive {
-            error make { msg: 'usage: bs <file> <heading text>' }
-          } else {
-            print -e 'usage: bs <file> <heading text>'
-            exit 2
-          }
-        }
-        let h = ($heading | str join ' ')
-        let hits = (
-          open --raw $file
-          | lines
-          | enumerate
-          | where {|r| $r.item =~ '^#+\s' and ($r.item | str contains $h) }
-        )
-        if ($hits | is-empty) {
-          error make { msg: $"bs: no heading matching '($h)' in ($file)" }
-        }
-        let n = (($hits | first | get index) + 1)
-        ^bat --highlight-line $n -r $"($n):" $file
+      # Open a file at the first heading line containing the given words.
+      bs() {
+        if [ $# -lt 2 ] || [ ! -r "$1" ]; then
+          printf 'usage: bs <file> <heading text>\n' >&2
+          return 2
+        fi
+        local file=$1 h n
+        shift
+        h=$*
+        n=$(H="$h" awk '/^#+[[:space:]]/ && index($0, ENVIRON["H"]) { print NR; exit }' "$file")
+        if [ -z "$n" ]; then
+          printf "bs: no heading matching '%s' in %s\n" "$h" "$file" >&2
+          return 1
+        fi
+        bat --highlight-line "$n" -r "$n:" "$file"
       }
 
-      # This repo. On the installed system it is baked into the ISO and lands
-      # at /etc/dreadheadnix; DREADHEADNIX overrides it for a dev checkout.
-      def cfg [] { ^bat $"($env.DREADHEADNIX)/nixos/configuration.nix" }
-      def cfgh [] { ^bat $"($env.DREADHEADNIX)/home-manager/home.nix" }
-      def cfgt [] { ^bat $"($env.DREADHEADNIX)/docs/toolchain.md" }
+      # This repo. Baked into the ISO at /etc/dreadheadnix; DREADHEADNIX
+      # overrides it for a dev checkout.
+      cfg() { bat "$DREADHEADNIX/nixos/configuration.nix"; }
+      cfgh() { bat "$DREADHEADNIX/home-manager/home.nix"; }
+      cfgt() { bat "$DREADHEADNIX/docs/toolchain.md"; }
       # Validate without switching: a bad option name or broken import fails
       # here rather than at the next rebuild. Pairs with `bs`.
-      def cfgcheck [] { ^nixos-rebuild build --flake $"($env.DREADHEADNIX)#inspiron" }
+      cfgcheck() { nixos-rebuild build --flake "$DREADHEADNIX#inspiron"; }
 
-      def zii [] { ^zoxide query -i }
+      zii() { zoxide query -i; }
     '';
   };
 
   # --- Prompt ---
   #
-  # Starship rather than a hand-rolled prompt: it is the nushell integration
-  # home-manager ships, and the palette matches the editor and terminal.
+  # Starship rather than a hand-rolled prompt: home-manager ships the bash
+  # integration, and the palette matches the editor and terminal.
   programs.starship = {
     enable = true;
-    enableNushellIntegration = true;
+    enableBashIntegration = true;
     settings = {
       add_newline = false;
       format = "$directory$git_branch$git_status$character";
@@ -179,11 +167,11 @@ in {
 
   programs.fzf = {
     enable = true;
-    enableNushellIntegration = true;
+    enableBashIntegration = true;
   };
   programs.zoxide = {
     enable = true;
-    enableNushellIntegration = true;
+    enableBashIntegration = true;
   };
 
   # --- Default applications ---
@@ -235,8 +223,7 @@ in {
 
     # DEEPSEEK_API_KEY is deliberately absent: home.sessionVariables are
     # evaluated at build time, so anything here lands in the world-readable
-    # store. The shell reads /run/secrets instead — see the guarded reads in
-    # programs.nushell.extraEnv above.
+    # store. Bash reads /run/secrets in programs.bash.bashrcExtra above.
   };
 
   # --- Cursor ---

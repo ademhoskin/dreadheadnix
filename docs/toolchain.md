@@ -13,13 +13,14 @@ few are installed but do nothing on their own.
 
 | Tool | Use | Wired in |
 | --- | --- | --- |
-| **nushell** | The interactive shell | `programs.nushell` sets up the shell everything below is wired into |
-| **starship** | Prompt | `programs.starship.enableNushellIntegration` |
-| **fzf** | Fuzzy finder | `programs.fzf.enableNushellIntegration`; also used by `frg` |
-| **zoxide** | `cd` that learns | `programs.zoxide.enableNushellIntegration`; `zii` function |
+| **bash** | The login and interactive shell | `programs.bash` sets up aliases, history, vi editing, env and helper functions |
+| **starship** | Prompt | `programs.starship.enableBashIntegration` |
+| **fzf** | Fuzzy finder | `programs.fzf.enableBashIntegration`; also used by `frg` |
+| **zoxide** | `cd` that learns | `programs.zoxide.enableBashIntegration`; `zii` function |
 
-`bash` stays installed for POSIX scripts (`install.sh`, `scripts/*.sh`).
-Nushell is the login and interactive shell.
+Bash is plain, with no framework. `programs.bash` sets the aliases and history,
+`initExtra` turns on vi editing, and `bashrcExtra` carries the environment and
+functions so scripts see them too.
 
 ### Things that are easy to miss
 
@@ -35,12 +36,12 @@ frg <pattern>          # search, preview with bat, open the hit in $EDITOR
 bs <file> <heading>    # open a file at the first heading matching the text
 ```
 
-**Editing is vi-style.** `edit_mode = "vi"` in `programs.nushell.settings`;
-there are no `Ctrl-P`/`Ctrl-N` history or `Ctrl-F` autosuggest binds.
+**Editing is vi-style.** `set -o vi` in `programs.bash.initExtra` for
+interactive shells.
 
-**`DREADHEADNIX` points at this repo.** It is set in
-`programs.nushell.extraEnv` and defaults to `/etc/dreadheadnix`, where the ISO
-bakes it in on the installed system; set `$env.DREADHEADNIX` yourself for a
+**`DREADHEADNIX` points at this repo.** It is exported in
+`programs.bash.bashrcExtra` and defaults to `/etc/dreadheadnix`, where the ISO
+bakes it in on the installed system; export `DREADHEADNIX` yourself for a
 development checkout.
 
 ```sh
@@ -83,20 +84,20 @@ These compose with `bs` — `cfg`, then `bs` on a section of the file.
 | **btop** | `top` replacement | The `top` alias |
 
 Note the aliases are *replacements*: `ll`, `la` and `tree` run `eza`, while
-nushell's own `ls` is left alone. The real binaries are still there if you need
-them.
+`ls` remains NixOS's colorized coreutils alias. The real binaries are still
+there if you need them.
 
 ### Reading files with bat
 
-A single alias, because nushell's own `cat` is left alone:
+A single alias, because `cat` is left unaliased:
 
 ```sh
 catp file       # paged and fully decorated; use this to read a file
 ```
 
-`cat` is not aliased: nushell's `cat` returns structured values, which is the
-reason to use the shell. `BAT_THEME` is set to `OneHalfDark`, the theme bat
-ships that sits closest to Dark Modern, so `catp` matches the terminal palette.
+`cat` is not aliased and prints the raw file. `BAT_THEME` is set to
+`OneHalfDark`, the theme bat ships that sits closest to Dark Modern, so `catp`
+matches the terminal palette.
 
 **Jumping to a section.** `bs` opens a file at the first heading matching a
 string and highlights that line:
@@ -300,7 +301,7 @@ nix-locate --top-level bin/basedpyright-langserver   # or check the package
 
 The credential is **not** in the repo. It is stored in `secrets/secrets.yaml`
 encrypted with sops/age, and sops-nix decrypts it at activation to
-`/run/secrets/openrouter_api_key`; Nushell reads that path at shell start.
+`/run/secrets/openrouter_api_key`; bash reads that path at shell start.
 Minuet prefers **`OPENROUTER_API_KEY`** and reads the file itself when it is
 unset. Edit the secret with
 `sops secrets/secrets.yaml`; the age key lives outside the tree at
@@ -340,7 +341,7 @@ a dotfile would duplicate.
 
 Before removing anything, check the "wired in" line above. The ones that break
 something silently are `ripgrep` and `bat` (used by `frg`), `fzf` and `zoxide`
-(hooked into nushell), and anything a `programs.*` module manages.
+(hooked into bash), and anything a `programs.*` module manages.
 
 Verify an attribute exists before adding it — several plausible names are not
 packages in nixpkgs, including `git-delta`, `goimports`, `debugpy`, `codelldb`,
