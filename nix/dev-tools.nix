@@ -4,6 +4,7 @@
 with pkgs; [
   # core / shell
   neovim
+  blesh
   tmux
   ripgrep
   fd

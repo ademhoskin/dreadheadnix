@@ -65,14 +65,21 @@ in {
     historyFileSize = 5000;
     historyControl = [ "ignoreboth" ];
 
-    # Vi-style line editing in interactive shells only.
-    initExtra = ''
+    # Vi-style line editing plus ble.sh. Order 2500 runs after bash-completion
+    # (100), starship (1900) and zoxide (2000), so ble attaches last.
+    initExtra = lib.mkOrder 2500 ''
       set -o vi
+      ble-import -d integration/fzf-completion
+      ble-import -d integration/fzf-key-bindings
+      ble-attach
     '';
 
     # Sourced by ~/.bashrc for interactive shells only; exported vars are
     # inherited by commands they launch. Non-interactive shells do not read it.
     bashrcExtra = ''
+      # Load ble.sh before the readline setup below; --attach=none defers
+      # attaching until initExtra has installed the prompt and path hooks.
+      [[ $- == *i* ]] && source -- "${pkgs.blesh}/share/blesh/ble.sh" --attach=none
       . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
       DREADHEADNIX="''${DREADHEADNIX:-/etc/dreadheadnix}"
       export DREADHEADNIX
@@ -168,7 +175,9 @@ in {
 
   programs.fzf = {
     enable = true;
-    enableBashIntegration = true;
+    # ble.sh's fzf contrib re-binds the widgets through ble-bind; fzf's own
+    # readline bindings conflict with ble.sh.
+    enableBashIntegration = false;
   };
   programs.zoxide = {
     enable = true;

@@ -14,15 +14,17 @@ few are installed but do nothing on their own.
 | Tool | Use | Wired in |
 | --- | --- | --- |
 | **bash** | The login and interactive shell | `programs.bash` sets up aliases, history, vi editing, env and helper functions |
+| **ble.sh** | Line editor: syntax highlighting, inline autosuggestion, menu completion | `programs.bash.bashrcExtra` sources it; `initExtra` attaches it |
 | **starship** | Prompt | `programs.starship.enableBashIntegration` |
-| **fzf** | Fuzzy finder | `programs.fzf.enableBashIntegration`; also used by `frg` |
+| **fzf** | Fuzzy finder | Package and env from `programs.fzf`; key bindings and completion via ble.sh's `contrib/integration/fzf-*`; also used by `frg` |
 | **zoxide** | `cd` that learns | `programs.zoxide.enableBashIntegration`; `zii` function |
 
 Bash is plain, with no framework. `programs.bash` sets the aliases and history,
-`initExtra` turns on vi editing, and `bashrcExtra` carries the environment and
-functions for interactive shells and the commands they launch. `bashrcExtra`
-also sources `hm-session-vars.sh`, so every terminal gets `EDITOR` and
-`BAT_THEME` rather than only login shells.
+`initExtra` turns on vi editing and attaches ble.sh, and `bashrcExtra` carries
+the environment and functions for interactive shells and the commands they
+launch. `bashrcExtra` sources `ble.sh` before everything else and also sources
+`hm-session-vars.sh`, so every terminal gets `EDITOR` and `BAT_THEME` rather
+than only login shells.
 
 ### Things that are easy to miss
 
@@ -39,7 +41,7 @@ bs <file> <heading>    # open a file at the first heading matching the text
 ```
 
 **Editing is vi-style.** `set -o vi` in `programs.bash.initExtra` for
-interactive shells.
+interactive shells, enhanced by ble.sh.
 
 **`DREADHEADNIX` points at this repo.** It is exported in
 `programs.bash.bashrcExtra` and defaults to `/etc/dreadheadnix`, where the ISO
