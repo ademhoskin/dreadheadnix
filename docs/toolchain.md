@@ -20,7 +20,9 @@ few are installed but do nothing on their own.
 
 Bash is plain, with no framework. `programs.bash` sets the aliases and history,
 `initExtra` turns on vi editing, and `bashrcExtra` carries the environment and
-functions so scripts see them too.
+functions for interactive shells and the commands they launch. `bashrcExtra`
+also sources `hm-session-vars.sh`, so every terminal gets `EDITOR` and
+`BAT_THEME` rather than only login shells.
 
 ### Things that are easy to miss
 

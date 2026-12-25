@@ -4,7 +4,7 @@
 # useGlobalPkgs), not a standalone homeConfiguration, so it deliberately does
 # not set home.username, home.homeDirectory, or nixpkgs.config — the system
 # config owns those.
-{ lib, pkgs, ... }:
+{ lib, pkgs, config, ... }:
 
 let
   dotfiles = ../dotfiles;
@@ -70,9 +70,10 @@ in {
       set -o vi
     '';
 
-    # Sourced by ~/.bashrc even in non-interactive shells, so scripts see the
-    # environment and helpers too.
+    # Sourced by ~/.bashrc for interactive shells only; exported vars are
+    # inherited by commands they launch. Non-interactive shells do not read it.
     bashrcExtra = ''
+      . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
       DREADHEADNIX="''${DREADHEADNIX:-/etc/dreadheadnix}"
       export DREADHEADNIX
       export CC=clang CXX=clang++
