@@ -1,7 +1,7 @@
 ---
 name: write-design-docs
 description: Use when writing or reviewing a design doc, RFC, six-pager, or PR/FAQ, including its diagrams.
-version: 4
+version: 5
 created: '2026-10-25'
 updated: '2026-12-26'
 ---
@@ -79,9 +79,9 @@ Place it in a SilverBullet page:
 - Save it next to the page or under `diagrams/` with a descriptive
   kebab-case name, written with the MCP `write` tool. MCP `write` creates a
   file and refuses to overwrite an existing one unless given its revision (the
-  error explains recovery); to adjust an existing SVG use `edit` or re-read
-  the revision. MCP `read` returns SVG as a generic binary document, not an
-  image with bytes, so `edit` is the practical way to revise an SVG.
+  error explains recovery); to adjust an existing SVG use `edit`. MCP `read`
+  returns SVG as a generic binary document, not an image with bytes, so `edit`
+  is the practical way to revise an SVG.
 - Embed with `![[name.svg|60%]]` (wiki) or `![alt|60%](name.svg)` (Markdown,
   dimension in the alt/title, not after the URL); `|60%x200` sets width x
   height.

@@ -1,7 +1,7 @@
 ---
 name: task-visualizer
 description: Use when asked to visualize or explain a programming task, plan, or issue before implementing.
-version: 2
+version: 3
 created: '2026-12-26'
 updated: '2026-12-26'
 ---
@@ -30,10 +30,10 @@ as unknown.
 
 When SilverBullet MCP tools exist, write page `Task/<slug>` plus diagrams
 `diagrams/<slug>-*.svg` with MCP `write`. It creates files and refuses to
-overwrite one without its revision (the error explains recovery); adjust
-existing ones with `edit` or a re-read revision. `read` gives SVG as a generic
-binary document, not an image with bytes, so `edit` is the practical revision
-path. Otherwise write `Task.md` plus `diagrams/` beside the task.
+overwrite one without its revision (the error explains recovery); adjust an
+existing SVG or page with `edit`. MCP `read` gives SVG as a generic binary
+document, not an image with bytes, so `edit` is the practical revision path.
+Otherwise write `Task.md` plus `diagrams/` beside the task.
 
 Sections, in order:
 
