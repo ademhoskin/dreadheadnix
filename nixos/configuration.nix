@@ -168,6 +168,14 @@ in
     alsa.support32Bit = true;
     pulse.enable = true;
     wireplumber.enable = true;
+    # Keep Bluetooth headsets on A2DP stereo: with autoswitch off no headset mic
+    # is exposed, so apps use the laptop mic instead of pulling the card into
+    # mono call mode.
+    wireplumber.extraConfig."51-bluetooth-no-autoswitch" = {
+      "wireplumber.settings" = {
+        "bluetooth.autoswitch-to-headset-profile" = false;
+      };
+    };
   };
 
   # --- Gaming ---
