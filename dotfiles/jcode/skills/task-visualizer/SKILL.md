@@ -1,69 +1,69 @@
 ---
 name: task-visualizer
 description: Use when asked to visualize or explain a programming task, plan, or issue before implementing.
-version: 1
+version: 2
 created: '2026-12-26'
 updated: '2026-12-26'
 ---
 
 # Task visualizer
 
-Turn a programming task into an at-a-glance briefing that shows, before code
-is written, what the goal is in code terms, where the reader should think,
-and how the pieces fit.
+Turn a task into a briefing showing, before code exists, the goal
+in code terms, where to think, and how the pieces fit.
 
 ## When to Use
 
-- Before implementing or reviewing a programming task, to brief the operator
-  or a fresh worker.
-- Input is a task brief, issue, jcode todo lane, or design doc.
+- Before implementing or reviewing a task, to brief the operator or a fresh
+  worker.
+- Input is a brief, issue, jcode todo lane, or design doc.
 
 Not for: final design docs or arguing a decision (`write-design-docs`), task
-tracking (the todo lane is the tracker), or postmortems.
+tracking (use the todo lane), or postmortems.
 
 ## Input
 
-Read the task text and the code it touches before drawing conclusions. Cite
-real paths, symbols, and line ranges from the files; never invent APIs,
-types, or files. If a symbol cannot be found, say so as an unknown.
+Read the task and its code first. Cite real paths, symbols, line
+ranges; never invent APIs, types, or files. If a symbol is missing, say so
+as unknown.
 
 ## Output Shape
 
-When the SilverBullet MCP tools are available, write a page `Task/<slug>` and
-the diagrams as `diagrams/<slug>-*.svg` with the MCP `write` tool. Otherwise
-write `Task.md` plus `diagrams/` next to the task.
+When SilverBullet MCP tools exist, write page `Task/<slug>` plus diagrams
+`diagrams/<slug>-*.svg` with MCP `write`. It creates files and refuses to
+overwrite one without its revision (the error explains recovery); adjust
+existing ones with `edit` or a re-read revision. `read` gives SVG as a generic
+binary document, not an image with bytes, so `edit` is the practical revision
+path. Otherwise write `Task.md` plus `diagrams/` beside the task.
 
 Sections, in order:
 
-1. **Goal in code terms** - inputs and outputs, the files, types, and
-   functions involved, invariants that must hold, current versus target.
-2. **Where to think** - decision points with concrete options, a
-   recommendation, and unknowns naming who or what decides. Include the
-   invariants and edge cases that bite (see checklist).
-3. **Code map** - short fenced code blocks with language tags, symbol
-   names, and file paths with line ranges.
-4. **Diagram(s)** - SVG per `write-design-docs` "Diagrams as SVG". Reuse
-   those rules by reference; do not restate them.
-5. **Next steps / gates** - ordered actions and the check that proves each.
+1. **Goal in code terms** - inputs/outputs, files, types, functions,
+   invariants, current versus target.
+2. **Where to think** - decision points, options, recommendation, unknowns
+   naming their decider, checklist edge cases.
+3. **Code map** - short fenced blocks with language tags, symbols, file:line
+   ranges.
+4. **Diagram(s)** - SVG per `write-design-docs` "Diagrams as SVG"; do not
+   restate its rules.
+5. **Next steps / gates** - ordered actions and the check proving each.
 
 ## Syntax Highlighting
 
-SilverBullet highlights fenced code blocks by their language tag: `rust`,
-`nix`, `cpp`, `lua`, `bash`, and so on. Keep excerpts short and focused:
-show the before/after, the call chain, or the type signature, not walls of
-code. Every excerpt must exist at the cited path.
+SilverBullet highlights fenced blocks by language tag (`rust`, `nix`, `cpp`,
+`lua`, `bash`, ...). Keep excerpts short: before/after, call chain, or type
+signature, not walls. Every excerpt must exist at the cited path.
 
 ## Diagrams
 
-Follow the standalone SVG rules in `write-design-docs`. Embed with
+Follow `write-design-docs` standalone SVG rules. Embed with
 `![[<slug>-flow.svg]]` or `![[<slug>-flow.svg|70%]]`; no mermaid (no plug
-installed). Diagrams that typically earn a place for a programming task:
-call or data flow, current versus target architecture, state machine,
-dependency DAG. Verify XML well-formed and check the render in light and dark.
+installed). Earn a place with: call or data flow, current versus target
+architecture, state machine, dependency DAG. Verify XML and light/dark
+render.
 
 ## Where to Think Checklist
 
-Each item says why it matters in this code, or is dropped:
+Each item says why it matters here, or is dropped:
 
 - Invariants that must hold, and what enforces them.
 - Ownership, lifetimes, or error paths.
@@ -75,12 +75,13 @@ Each item says why it matters in this code, or is dropped:
 
 ## Keep It Visual-Friendly
 
-Prefer short prose plus a table plus one diagram per idea. Do not restate
-the task verbatim; the briefing adds the code-level view the task lacks.
+Prefer short prose, a table, one diagram per idea. Do not restate the task;
+the briefing adds the code-level view it lacks.
 
 ## Verification
 
-- A reader can state the goal, the files involved, and the top open decisions
-  after one pass.
+- A reader can state the goal, files, and top open decisions after one pass.
 - Every code excerpt exists at the cited path; no invented symbols.
-- Every diagram is well-formed, rendered, and readable in light and dark.
+- Every diagram is well-formed, rendered, and readable in light and dark. MCP
+  `screenshot` needs the space's runtime API; if off or unavailable, open the
+  page in a browser, otherwise say the render was unverified.

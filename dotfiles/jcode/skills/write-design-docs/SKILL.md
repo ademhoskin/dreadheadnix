@@ -1,7 +1,7 @@
 ---
 name: write-design-docs
 description: Use when writing or reviewing a design doc, RFC, six-pager, or PR/FAQ, including its diagrams.
-version: 3
+version: 4
 created: '2026-10-25'
 updated: '2026-12-26'
 ---
@@ -40,8 +40,8 @@ timeline, then causes).
 4. State goals as checkable claims, and non-goals as the boundary that makes
    the thing finishable. A non-goal nobody would propose is noise.
 5. Write the design as narrative. Full sentences, terms defined on first use,
-   one diagram only if structure is the argument (see Diagrams as SVG). Prose
-   exposes gaps that bullets hide.
+   one diagram only if structure, flow, or state is the argument (see Diagrams
+   as SVG). Prose exposes gaps that bullets hide.
 6. List alternatives actually considered, at least three, including doing
    nothing. For each: what it is, why it was rejected, and what evidence would
    revive it.
@@ -77,11 +77,16 @@ Author a standalone, self-contained SVG:
 Place it in a SilverBullet page:
 
 - Save it next to the page or under `diagrams/` with a descriptive
-  kebab-case name, written with the MCP `write` tool.
-- Embed with `![[name.svg]]` or `![alt](name.svg)`; size with `|NN%` or
-  `|NN%x200`.
-- Do not paste inline `<svg>` into the page: SilverBullet sanitizes it and
-  strips scripts and handlers.
+  kebab-case name, written with the MCP `write` tool. MCP `write` creates a
+  file and refuses to overwrite an existing one unless given its revision (the
+  error explains recovery); to adjust an existing SVG use `edit` or re-read
+  the revision. MCP `read` returns SVG as a generic binary document, not an
+  image with bytes, so `edit` is the practical way to revise an SVG.
+- Embed with `![[name.svg|60%]]` (wiki) or `![alt|60%](name.svg)` (Markdown,
+  dimension in the alt/title, not after the URL); `|60%x200` sets width x
+  height.
+- Do not paste inline `<svg>` into the page: it is sanitized (scripts and
+  handlers stripped), and still not an editing target.
 - Reference the figure from the prose with a caption, so the argument still
   reads without the image.
 
@@ -89,8 +94,10 @@ Verify:
 
 - The XML is well-formed (`python3 -c` with `xml.etree`, or `xmllint --noout`
   if present).
-- Render the page (MCP `screenshot` or a browser) in light and dark; labels
-  are not clipped.
+- Render the page in light and dark; labels are not clipped. MCP `screenshot`
+  requires the space's runtime API to be enabled; if off or unavailable, open
+  the page in a browser, and if neither is possible say the render was
+  unverified.
 
 ## Pitfalls
 
