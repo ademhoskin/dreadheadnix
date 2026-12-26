@@ -1,9 +1,9 @@
 ---
 name: write-design-docs
-description: Use when writing or reviewing a design doc, RFC, six-pager, or PR/FAQ.
-version: 2
+description: Use when writing or reviewing a design doc, RFC, six-pager, or PR/FAQ, including its diagrams.
+version: 3
 created: '2026-10-25'
-updated: '2026-10-25'
+updated: '2026-12-26'
 ---
 # Writing design docs
 
@@ -40,8 +40,8 @@ timeline, then causes).
 4. State goals as checkable claims, and non-goals as the boundary that makes
    the thing finishable. A non-goal nobody would propose is noise.
 5. Write the design as narrative. Full sentences, terms defined on first use,
-   one diagram only if structure is the argument. Prose exposes gaps that
-   bullets hide.
+   one diagram only if structure is the argument (see Diagrams as SVG). Prose
+   exposes gaps that bullets hide.
 6. List alternatives actually considered, at least three, including doing
    nothing. For each: what it is, why it was rejected, and what evidence would
    revive it.
@@ -58,6 +58,40 @@ timeline, then causes).
 11. Trim the body last. If the body is long, the design is not decided — move
     detail to an appendix rather than deleting the thinking.
 
+## Diagrams as SVG
+
+A diagram earns its place only when structure, flow, or state is the argument,
+replacing prose the reviewer would otherwise reconstruct. No decorative
+diagrams, and none that merely restate bullets or a short sentence.
+
+Author a standalone, self-contained SVG:
+
+- A `viewBox`; no scripts, no external fonts, images, or CSS fetches.
+- A generic font stack (`system-ui, sans-serif`). An `<img>` cannot inherit
+  the page theme, so pick a palette readable in both light and dark.
+- Text as `<text>`, sized to fit inside its shape; an overflowing label is a
+  bug.
+- `role="img"` with `<title>` and `<desc>`.
+- Keep the source editable rather than rasterizing it.
+
+Place it in a SilverBullet page:
+
+- Save it next to the page or under `diagrams/` with a descriptive
+  kebab-case name, written with the MCP `write` tool.
+- Embed with `![[name.svg]]` or `![alt](name.svg)`; size with `|NN%` or
+  `|NN%x200`.
+- Do not paste inline `<svg>` into the page: SilverBullet sanitizes it and
+  strips scripts and handlers.
+- Reference the figure from the prose with a caption, so the argument still
+  reads without the image.
+
+Verify:
+
+- The XML is well-formed (`python3 -c` with `xml.etree`, or `xmllint --noout`
+  if present).
+- Render the page (MCP `screenshot` or a browser) in light and dark; labels
+  are not clipped.
+
 ## Pitfalls
 
 - Bullet soup: a page of fragments reads as decided when it is not.
@@ -73,6 +107,11 @@ timeline, then causes).
   the divergence explicitly.
 - Writing for yourself. The reviewer has thirty minutes and no memory of
   yesterday's reasoning.
+- Decorative diagrams, screenshots of text, or a diagram that restates a
+  short prose sentence.
+- Mermaid fences: SilverBullet has no mermaid plug by default, so they do
+  not render.
+- Tiny text that cannot be read at the embedded size.
 
 ## Verification
 
@@ -85,6 +124,8 @@ timeline, then causes).
 - Status and ownership appear in one place, and the task board is linked rather
   than duplicated.
 - Revision history shows the last change and who made it.
+- Every diagram is a well-formed standalone SVG, renders cleanly in light
+  and dark, and has a caption referenced from the prose.
 
 ## Adapting the PR/FAQ half
 
