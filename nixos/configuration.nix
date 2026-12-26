@@ -222,6 +222,13 @@ in
     listenPort = 3000;
   };
 
+  # The module sets no systemd path; runtime Chrome detection needs chromium and
+  # managed revisions need git.
+  systemd.services.silverbullet = {
+    path = with pkgs; [ chromium git ];
+    environment.SB_CHROME_PATH = "${pkgs.chromium}/bin/chromium";
+  };
+
   # Operator-owned data dirs; minidlna needs to traverse /srv/media.
   systemd.tmpfiles.rules = [
     "d /srv/media 0755 dreadheadcoder users -"
