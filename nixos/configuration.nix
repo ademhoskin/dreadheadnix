@@ -209,9 +209,21 @@ in
     };
   };
 
-  # Writable by the operator, traversable by minidlna.
+  # SilverBullet note server. The module's ExecStartPre mkdirs spaceDir as
+  # root, so tmpfiles creates it owned by the operator first.
+  services.silverbullet = {
+    enable = true;
+    spaceDir = "/home/dreadheadcoder/silverbullet";
+    user = "dreadheadcoder";
+    group = "users";
+    listenAddress = "127.0.0.1";
+    listenPort = 3000;
+  };
+
+  # Operator-owned data dirs; minidlna needs to traverse /srv/media.
   systemd.tmpfiles.rules = [
     "d /srv/media 0755 dreadheadcoder users -"
+    "d /home/dreadheadcoder/silverbullet 0755 dreadheadcoder users -"
   ];
 
   # --- Peripherals and services ---
