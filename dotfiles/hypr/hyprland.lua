@@ -84,20 +84,19 @@ hl.env("NIXOS_OZONE_WL", "1")
 -- ## LOOK AND FEEL ###
 -- ####################
 
--- VS Code Dark Modern palette, shared with dotfiles/wofi/style.css and waybar.
---   bg #1f1f1f  surface #181818  line #2b2b2b  selection #264f78
---   fg #cccccc  muted #666666  accent #0078d4  purple #bc3fbc  red #f14c4c
+-- Modus Vivendi Tinted palette (bg #0d0e1c, surface #1d2235, line #2b3045,
+-- selection #484d67, fg #ffffff, muted #989898, accent #2fafff, magenta #feacd0, red #ff5f59).
 hl.config({
 	general = {
 		gaps_in = 8,
 		gaps_out = 16,
 		border_size = 2,
 		col = {
-			-- Blue to purple on the diagonal. 45deg keeps both stops visible on
+			-- Blue to magenta on the diagonal. 45deg keeps both stops visible on
 			-- short windows, whose borders are almost entirely horizontal.
-			active_border = { colors = { "rgba(0078d4ff)", "rgba(bc3fbcff)" }, angle = 45 },
-			-- Surface grey so unfocused windows recede behind the active accent.
-			inactive_border = "rgba(2b2b2baa)",
+			active_border = { colors = { "rgba(2fafffff)", "rgba(feacd0ff)" }, angle = 45 },
+			-- Inactive surface so unfocused windows recede behind the active accent.
+			inactive_border = "rgba(2b3045aa)",
 		},
 		resize_on_border = true,
 		allow_tearing = false,
@@ -106,17 +105,17 @@ hl.config({
 
 	decoration = {
 		rounding = 14,
-		active_opacity = 1.0,
-		inactive_opacity = 0.92,
+		active_opacity = 0.95,
+		inactive_opacity = 0.95,
 
 		shadow = {
 			enabled = true,
 			-- A wide, low-alpha neutral dark glow rather than a coloured shadow:
-			-- the base is already #1f1f1f, so this reads as depth without tinting
+			-- the base is already #0d0e1c, so this reads as depth without tinting
 			-- the wallpaper.
 			range = 24,
 			render_power = 3,
-			color = "rgba(000000b0)",
+			color = "rgba(0d0e1cb0)",
 		},
 
 		blur = {
@@ -168,9 +167,8 @@ hl.config({
 --
 -- Waybar and wofi both advertise fully opaque-background layer surfaces by
 -- default; their CSS alpha is what lets the blur show through. The 0.2
--- threshold sits safely below wofi's 0.86 body alpha and waybar's 0.78-0.84
--- gradient, so the glass blurs while the fully transparent corners are
--- skipped.
+-- threshold sits safely below wofi's 0.95 body alpha and waybar's 0.95
+-- slab, so the glass blurs while the fully transparent corners are skipped.
 hl.layer_rule({ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "wofi" }, blur = true, ignore_alpha = 0.2 })
 

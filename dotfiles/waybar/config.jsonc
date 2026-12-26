@@ -4,7 +4,7 @@
 //
 // The bar is a floating glass slab, not an edge-to-edge strip: the margins
 // below inset the layer surface so Hyprland's blur samples the desktop
-// behind it, and style.css draws the 14px rounded blue border.
+// behind it, and style.css draws the 14px rounded border.
 //
 // JSONC, not JSON: waybar parses comments, and the ones below are the only
 // record of why each module reads the way it does.
@@ -88,13 +88,13 @@
       "weeks-pos": "right",
       "on-scroll": 1,
       "format": {
-        // Dark Modern accents: blue for the month, teal for weekday
+        // Modus Vivendi Tinted accents: blue for the month, teal for weekday
         // headings, yellow for today, muted for week numbers.
-        "months": "<span color='#0078d4'><b>{}</b></span>",
-        "days": "<span color='#cccccc'>{}</span>",
-        "weeks": "<span color='#666666'>W{}</span>",
-        "weekdays": "<span color='#4ec9b0'><b>{}</b></span>",
-        "today": "<span color='#e5e510'><b>{}</b></span>"
+        "months": "<span color='#2fafff'><b>{}</b></span>",
+        "days": "<span color='#ffffff'>{}</span>",
+        "weeks": "<span color='#989898'>W{}</span>",
+        "weekdays": "<span color='#6ae4b9'><b>{}</b></span>",
+        "today": "<span color='#fec43f'><b>{}</b></span>"
       }
     }
   },

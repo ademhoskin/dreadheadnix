@@ -2,7 +2,7 @@
  * picker and every sysmenu menu. Symlinked to ~/.config/wofi/style.css by
  * home-manager/home.nix.
  *
- * Dark Modern palette, same values as dotfiles/hypr/hyprland.lua and the bar.
+ * Modus Vivendi Tinted palette, same values as dotfiles/hypr/hyprland.lua and the bar.
  * The window background is deliberately
  * translucent: the matching `hl.layer_rule({ blur = true, ignore_alpha = ... })`
  * entries in hyprland.lua blur the wallpaper through it, so the panel reads
@@ -11,8 +11,8 @@
  * and stay cut out. Raising the background alpha without raising the
  * threshold (or vice versa) makes the corners turn opaque and square.
  *
- * Colours: bg #1f1f1f, surface #181818, line #2b2b2b, text #cccccc,
- * muted #666666, accent #0078d4, purple #bc3fbc, red #f14c4c, yellow #e5e510.
+ * Colours: bg #0d0e1c, surface #1d2235, line #2b3045, text #ffffff,
+ * muted #989898, accent #2fafff, magenta #feacd0, red #ff5f59, yellow #fec43f.
  */
 
 window {
@@ -20,13 +20,13 @@ window {
   padding: 0;
   /* 2px blue keeps the glass edge visible against the dark wallpaper; a 1px
    * border disappears at rounding 14. */
-  border: 2px solid #0078d4;
+  border: 2px solid #2fafff;
   border-radius: 14px;
-  /* 0.88 keeps the body well above the 0.2 ignorealpha threshold in
+  /* 0.95 keeps the body well above the 0.2 ignorealpha threshold in
    * hyprland.lua, so the glass blurs while the transparent corners are
    * skipped. */
-  background-color: rgba(31, 31, 31, 0.88);
-  color: #cccccc;
+  background-color: rgba(13, 14, 28, 0.95);
+  color: #ffffff;
   font-family: "Iosevka Nerd Font", "Noto Sans", sans-serif;
   font-size: 13px;
 }
@@ -34,17 +34,17 @@ window {
 #input {
   margin: 10px;
   padding: 8px 12px;
-  border: 1px solid rgba(188, 63, 188, 0.55);
+  border: 1px solid rgba(254, 172, 208, 0.55);
   border-radius: 10px;
-  background-color: rgba(24, 24, 24, 0.88);
-  color: #cccccc;
-  caret-color: #0078d4;
+  background-color: rgba(29, 34, 53, 0.95);
+  color: #ffffff;
+  caret-color: #2fafff;
 }
 
-/* Purple for the resting edge, blue once the field owns focus, so the two
- * palette accents track the window border gradient. */
+/* Magenta for the resting edge, blue once the field owns focus, so the input
+ * tracks the window border accent. */
 #input:focus {
-  border-color: #0078d4;
+  border-color: #79a8ff;
 }
 
 #inner-box {
@@ -69,23 +69,23 @@ window {
   padding: 8px 12px;
   border-radius: 10px;
   background-color: transparent;
-  color: #cccccc;
+  color: #ffffff;
 }
 
 /* A blue wash rather than a solid fill: the wallpaper still shows through
  * the highlight, which is what sells the frosted panel. */
 #entry:selected {
-  background-color: rgba(0, 120, 212, 0.24);
-  color: #cccccc;
+  background-color: rgba(47, 175, 255, 0.24);
+  color: #ffffff;
 }
 
 #text {
   margin: 0;
-  color: #cccccc;
+  color: #ffffff;
 }
 
 #text:selected {
-  color: #cccccc;
+  color: #ffffff;
 }
 
 #img {
