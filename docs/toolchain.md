@@ -99,9 +99,9 @@ A single alias, because `cat` is left unaliased:
 catp file       # paged and fully decorated; use this to read a file
 ```
 
-`cat` is not aliased and prints the raw file. `BAT_THEME` is set to
-`OneHalfDark`, the theme bat ships that sits closest to Dark Modern, so `catp`
-matches the terminal palette.
+`cat` is not aliased and prints the raw file. `BAT_THEME` is set to `ansi`
+so `catp` follows the terminal's Modus Vivendi Tinted ANSI palette; delta's
+`syntax-theme` is `ansi` for the same reason.
 
 **Jumping to a section.** `bs` opens a file at the first heading matching a
 string and highlights that line:
@@ -174,9 +174,9 @@ For a font nixpkgs does not package, drop it in `~/.local/share/fonts` and run
 `fc-cache -f`. It stays outside the store and survives rebuilds.
 
 The theme wallpaper is a raster PNG generated at build time by
-`pkgs/onedark-wallpaper.nix` — a dark One Dark backdrop, ImageMagick,
+`pkgs/modus-wallpaper.nix` — a dark Modus Vivendi Tinted backdrop, ImageMagick,
 3840x2400 — and symlinked to
-`~/.local/share/wallpapers/onedark-boot.png`. `wallpaper <image>` copies
+`~/.local/share/wallpapers/modus-boot.png`. `wallpaper <image>` copies
 raster images into `~/Pictures/wallpapers`, applies the result through the
 `awww` daemon (the renamed `swww`), and records it in
 `~/.config/awww/current`. `wallpaper --default` installs the shipped theme

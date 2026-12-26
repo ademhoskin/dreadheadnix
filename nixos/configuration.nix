@@ -17,8 +17,8 @@ let
   # The generated wallpaper and the greeter theme built on it. Both are needed
   # here because SDDM runs before any home-manager profile is loaded: the
   # greeter can only see store paths baked into the system closure.
-  themeWallpaper = pkgs.callPackage ../pkgs/onedark-wallpaper.nix { };
-  sddmTheme = pkgs.callPackage ../pkgs/sddm-dark-modern.nix { inherit themeWallpaper; };
+  themeWallpaper = pkgs.callPackage ../pkgs/modus-wallpaper.nix { };
+  sddmTheme = pkgs.callPackage ../pkgs/sddm-modus-vivendi-tinted.nix { inherit themeWallpaper; };
 in
 {
   imports = [
@@ -143,10 +143,10 @@ in
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
-    # The waybar slab on the generated wallpaper; see dotfiles/sddm/dark-modern.conf
-    # and pkgs/sddm-dark-modern.nix. A path rather than a theme name because the
-    # theme lives in the store and is not part of sddm's own theme directory.
-    theme = "${sddmTheme}/share/sddm/themes/dark-modern";
+    # The waybar slab on the generated wallpaper; see dotfiles/sddm/modus-vivendi-tinted.conf
+    # and pkgs/sddm-modus-vivendi-tinted.nix. A path rather than a theme name
+    # because the theme lives in the store and is not part of sddm's own dir.
+    theme = "${sddmTheme}/share/sddm/themes/modus-vivendi-tinted";
     # sddm-astronaut is QML: it imports QtMultimedia (video backgrounds) and
     # QtQuick.Effects, and offers a virtual keyboard. Listing the modules here
     # puts them on the greeter's QML import path even though our theme only

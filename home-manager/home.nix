@@ -11,7 +11,7 @@ let
   jcode = pkgs.callPackage ../pkgs/jcode.nix { };
   # Raster wallpaper, generated at build time (see the file header for why it
   # is not a committed image or an SVG).
-  themeWallpaper = pkgs.callPackage ../pkgs/onedark-wallpaper.nix { };
+  themeWallpaper = pkgs.callPackage ../pkgs/modus-wallpaper.nix { };
 in {
   home.stateVersion = "26.05";
 
@@ -36,9 +36,9 @@ in {
       delta = {
         navigate = true;
         line-numbers = true;
-        # Bat ships this theme; it keeps `git diff` in the same family as the
-        # editor and terminal instead of delta's own default.
-        syntax-theme = "OneHalfDark";
+        # `ansi` follows the terminal palette (kitty's Modus Vivendi Tinted),
+        # so diffs match the rest of the session instead of a bundled theme.
+        syntax-theme = "ansi";
       };
     };
   };
@@ -154,20 +154,20 @@ in {
       add_newline = false;
       format = "$directory$git_branch$git_status$character";
       character = {
-        success_symbol = "[❯](bold #23d18b)";
-        error_symbol = "[❯](bold #f14c4c)";
+        success_symbol = "[❯](bold #44bc44)";
+        error_symbol = "[❯](bold #ff5f59)";
       };
       directory = {
-        style = "bold #0078d4";
+        style = "bold #2fafff";
         truncation_length = 3;
         truncate_to_repo = true;
       };
       git_branch = {
-        style = "bold #bc3fbc";
+        style = "bold #feacd0";
         format = "[$branch]($style) ";
       };
       git_status = {
-        style = "bold #e5e510";
+        style = "bold #d0bc00";
         format = "([$all_status$ahead_behind]($style) )";
       };
     };
@@ -216,10 +216,9 @@ in {
   home.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
-    # bat ships the OneHalfDark theme, the closest match to Dark Modern, so
-    # `cat`/`catp` stay in the same family as the terminal and Neovim instead
-    # of using Monokai Extended.
-    BAT_THEME = "OneHalfDark";
+    # `ansi` follows the terminal palette (kitty's Modus Vivendi Tinted), so
+    # `cat`/`catp` match the terminal and editor instead of a bundled theme.
+    BAT_THEME = "ansi";
 
     # .NET CLI: no first-run banner and no telemetry. Read only by the SDK, so
     # they are harmless everywhere else.
@@ -238,7 +237,7 @@ in {
 
   # --- Cursor ---
   #
-  # Bibata's Modern-Ice variant: the ice-blue tips match the #0078d4 accent
+  # Bibata's Modern-Ice variant: the ice-blue tips match the #79a8ff accent
   # in the palette, and the dark body stays legible on both the dark
   # background and light windows. gtk.enable writes the GTK settings so
   # Wayland-native GTK apps agree with the session; Hyprland itself does not
@@ -258,8 +257,8 @@ in {
   # Adwaita-dark rather than a third-party theme: it is the one theme every
   # portal, libadwaita app and GTK file chooser understands, and being the
   # stock theme it never breaks on a toolkit update. The window chrome around
-  # it is already the Dark Modern palette; this only stops apps from painting
-  # white.
+  # it is already the Modus Vivendi Tinted palette; this only stops apps from
+  # painting white.
   #
   # gtk.colorScheme writes gtk-application-prefer-dark-theme (GTK3/4) and the
   # portal hint; the dconf entry is what libadwaita and the GTK portal read,
@@ -335,12 +334,12 @@ in {
     # own themes/ directory, so the theme ships next to btop.conf rather than
     # in a shared theme tree.
     ".config/btop/btop.conf".source = "${dotfiles}/btop/btop.conf";
-    ".config/btop/themes/dark-modern.theme".source = "${dotfiles}/btop/themes/dark-modern.theme";
+    ".config/btop/themes/modus-vivendi-tinted.theme".source = "${dotfiles}/btop/themes/modus-vivendi-tinted.theme";
 
     # The theme wallpaper, as a generated raster PNG. `wallpaper --default`
     # copies it into ~/Pictures/wallpapers and applies it, so the store path
     # stays read-only and the file that awww reads is a normal writable image.
-    ".local/share/wallpapers/onedark-boot.png".source = themeWallpaper;
+    ".local/share/wallpapers/modus-boot.png".source = themeWallpaper;
 
     # Wallpapers are deliberately NOT here. They live in ~/Pictures/wallpapers
     # and are applied by the `wallpaper` helper, so swapping one is a command

@@ -9,9 +9,9 @@ set -euo pipefail
 
 wallpaper_dir=${WALLPAPER_DIR:-"$HOME/Pictures/wallpapers"}
 # Raster wallpapers shipped by home-manager. The theme image is generated at
-# build time by pkgs/onedark-wallpaper.nix into this read-only store path.
+# build time by pkgs/modus-wallpaper.nix into this read-only store path.
 seed_dir="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers"
-seed_image="$seed_dir/onedark-boot.png"
+seed_image="$seed_dir/modus-boot.png"
 state_dir="${XDG_CONFIG_HOME:-$HOME/.config}/awww"
 state_file="$state_dir/current"
 live_file="$state_dir/live"
@@ -26,7 +26,7 @@ usage:
   wallpaper <video>     play <video> (.mp4/.webm/.mkv/.mov) as a live wallpaper
   wallpaper --live <v>   the same, by explicit flag
   wallpaper --still     stop the live wallpaper and restore the last image
-  wallpaper --default   apply the shipped One Dark wallpaper
+  wallpaper --default   apply the shipped Modus Vivendi Tinted wallpaper
   wallpaper --list      list installed wallpapers (images and videos)
   wallpaper --random    apply a random installed image
   wallpaper --restore   reapply the last wallpaper (run at login)

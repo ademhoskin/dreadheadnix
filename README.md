@@ -113,7 +113,7 @@ A green `build-iso` means "this should install". A green `install-test` means "t
 | `home-manager/home.nix` | Shell (bash), git, starship, Neovim, jcode, dev toolchain |
 | `pkgs/jcode.nix` | Pinned jcode release binary, patched for NixOS |
 | `pkgs/tmux.nix` | tmux from master, over nixpkgs' 3.8, so pane images work |
-| `pkgs/sddm-dark-modern.nix` | sddm-astronaut with the Dark Modern palette and generated wallpaper, as the greeter theme |
+| `pkgs/sddm-modus-vivendi-tinted.nix` | sddm-astronaut with the Modus Vivendi Tinted palette and generated wallpaper, as the greeter theme |
 | `docs/toolchain.md` | Every dev tool: what it is, how to use it, and what it's wired into |
 | `docs/windows-core.md` | Windows Server Core VM via `win-core`: rootless KVM, install, SSH/RDP/EMS, virtio, snapshots |
 | `scripts/win-core.py` | Installed as `win-core`: rootless Windows Server Core VM helper |
@@ -158,7 +158,7 @@ own login; Minuet reads `OPENROUTER_API_KEY`, falling back to that file.
 **Kitty** is the terminal that `Super+Return` opens, because it natively
 speaks the kitty graphics protocol and can draw images inline
 (`kitten icat shot.png`), and 0.50+ has Wayland touchscreen support
-(tap=click, swipe=scroll, hold-drag=select). It uses the Dark Modern
+(tap=click, swipe=scroll, hold-drag=select). It uses the Modus Vivendi Tinted
 palette; `$terminal` in `dotfiles/hypr/hyprland.lua` selects the default, and
 `dotfiles/kitty/kitty.conf` is symlinked to `~/.config/kitty/`.
 
@@ -226,9 +226,9 @@ A font nixpkgs does not package (SF Mono, for example) can be dropped into
 store and survives rebuilds.
 
 The theme wallpaper is a **raster PNG generated at build time**, not a
-committed image or an SVG: `pkgs/onedark-wallpaper.nix` draws a dark
-One Dark backdrop with ImageMagick and emits a 3840x2400 PNG.
-Home-manager symlinks it to `~/.local/share/wallpapers/onedark-boot.png`.
+committed image or an SVG: `pkgs/modus-wallpaper.nix` draws a dark
+Modus Vivendi Tinted backdrop with ImageMagick and emits a 3840x2400 PNG.
+Home-manager symlinks it to `~/.local/share/wallpapers/modus-boot.png`.
 Because the store path is read-only, `wallpaper` copies it into
 `~/Pictures/wallpapers` before applying it through the `awww` daemon (the
 renamed `swww`), and remembers the result in `~/.config/awww/current`:
