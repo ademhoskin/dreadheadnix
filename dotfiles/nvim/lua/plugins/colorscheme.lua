@@ -1,21 +1,23 @@
--- VS Code Dark Modern via Mofiqul/vscode.nvim. The plugin's only dark style
--- is `style = "dark"` (its palette follows Dark+, which Dark Modern inherits);
--- terminal_colors keeps :terminal on the kitty palette.
+-- Modus Vivendi Tinted via miikanissi/modus-themes.nvim. Pinning the style and
+-- variant keeps dark mode fixed regardless of background; transparent lets the
+-- kitty background show through.
 return {
   {
-    "Mofiqul/vscode.nvim",
+    "miikanissi/modus-themes.nvim",
     lazy = false,
     priority = 1000,
     opts = {
-      style = "dark",
+      style = "modus_vivendi",
+      variants = {
+        modus_vivendi = "tinted",
+      },
       transparent = true,
-      terminal_colors = true,
     },
   },
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "vscode",
+      colorscheme = "modus_vivendi",
     },
   },
 }

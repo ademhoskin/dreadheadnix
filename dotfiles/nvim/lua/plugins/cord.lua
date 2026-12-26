@@ -20,8 +20,8 @@ return {
       tooltip = "NixOS · LazyVim",
     },
     display = {
-      -- Atom Material (a VS Code icon set) is the closest fixed cord pack
-      -- to VS Code Dark Modern; cord ships no VS Code pack.
+      -- Atom Material is the fixed cord icon pack that pairs best with the
+      -- Modus Vivendi palette.
       theme = "atom",
       flavor = "dark",
       view = "full",
