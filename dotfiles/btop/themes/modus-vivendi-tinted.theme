@@ -1,0 +1,67 @@
+# Modus Vivendi Tinted btop theme. Keep in sync with dotfiles/kitty,
+# dotfiles/tmux, and the starship settings in home.nix.
+#
+# btop takes #rrggbb, so these are the literal palette values rather than ANSI
+# slot numbers. That keeps the graphs matching the terminal even if the ANSI
+# palette is remapped elsewhere.
+#
+# Palette: bg #0d0e1c, dim #1d2235, inactive #2b3045, active #4a4f69,
+# selection #7030af, text #ffffff, muted #989898, accent #79a8ff
+# red #ff5f59, yellow #d0bc00, green #44bc44, cyan #6ae4b9, magenta #b6a0ff
+
+theme[main_bg]="#0d0e1c"
+theme[main_fg]="#ffffff"
+theme[title]="#d0bc00"
+theme[hi_fg]="#79a8ff"
+theme[selected_bg]="#79a8ff"
+theme[selected_fg]="#0d0e1c"
+theme[inactive_fg]="#989898"
+theme[graph_text]="#d0bc00"
+theme[meter_bg]="#1d2235"
+theme[proc_misc]="#b6a0ff"
+
+# Widget chrome: each box gets its own accent so the layout reads at a glance.
+theme[cpu_box]="#79a8ff"
+theme[mem_box]="#b6a0ff"
+theme[net_box]="#6ae4b9"
+theme[proc_box]="#44bc44"
+theme[div_line]="#2b3045"
+
+# Temperature: cold to hot.
+theme[temp_start]="#6ae4b9"
+theme[temp_mid]="#d0bc00"
+theme[temp_end]="#ff5f59"
+
+theme[cpu_start]="#79a8ff"
+theme[cpu_mid]="#44bc44"
+theme[cpu_end]="#ff5f59"
+
+# Memory. Distinct hues per category so the stacked areas stay readable.
+theme[free_start]="#1d2235"
+theme[free_mid]="#2b3045"
+theme[free_end]="#989898"
+
+theme[cached_start]="#44bc44"
+theme[cached_mid]="#11c777"
+theme[cached_end]="#989898"
+
+theme[available_start]="#6ae4b9"
+theme[available_mid]="#00d3d0"
+theme[available_end]="#44bc44"
+
+theme[used_start]="#79a8ff"
+theme[used_mid]="#44bc44"
+theme[used_end]="#ff5f59"
+
+# Network: blue for receive, yellow for transmit.
+theme[download_start]="#79a8ff"
+theme[download_mid]="#6ae4b9"
+theme[download_end]="#b6a0ff"
+
+theme[upload_start]="#d0bc00"
+theme[upload_mid]="#fec43f"
+theme[upload_end]="#ff5f59"
+
+theme[process_start]="#79a8ff"
+theme[process_mid]="#44bc44"
+theme[process_end]="#ff5f59"
