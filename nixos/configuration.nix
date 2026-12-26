@@ -213,6 +213,8 @@ in
   # root, so tmpfiles creates it owned by the operator first.
   services.silverbullet = {
     enable = true;
+    # nixpkgs' silverbullet is 2.12.1, which predates the MCP endpoint.
+    package = pkgs.callPackage ../pkgs/silverbullet.nix { };
     spaceDir = "/home/dreadheadcoder/silverbullet";
     user = "dreadheadcoder";
     group = "users";
