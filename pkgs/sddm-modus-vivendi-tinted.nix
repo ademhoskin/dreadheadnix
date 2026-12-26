@@ -3,9 +3,8 @@
 # metadata.desktop, so this wraps it instead of pointing SDDM at the package.
 
 # Copy the tree, drop in dotfiles/sddm/modus-vivendi-tinted.conf plus the
-# generated wallpaper, and make that the default theme. The alternative
-# (editing files in the store) is not possible, and a full fork would
-# duplicate the QML.
+# generated wallpaper, and make that the default theme. Editing files in the
+# store is impossible, and a full fork would duplicate the QML.
 
 # Background must be a path relative to the theme directory, which is why the
 # wallpaper is copied into Backgrounds/ rather than referenced from the store.
